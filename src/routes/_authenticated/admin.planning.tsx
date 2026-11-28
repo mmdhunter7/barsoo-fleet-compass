@@ -322,7 +322,7 @@ function PlanningPage() {
               {toFaDigits(womenCount)} خانم در این نوبت · {womenCount >= WOMEN_SEPARATE_THRESHOLD ? "به‌دلیل تعداد زیاد بانوان، به‌طور خودکار فعال شد" : `از ${toFaDigits(WOMEN_SEPARATE_THRESHOLD)} نفر به بالا خودکار فعال می‌شود`}
             </span>
           </span>
-          <Switch checked={separate} onCheckedChange={(v) => { setSeparateWomen(v); setPlan(null); }} aria-label="سرویس مجزای بانوان" />
+          <Switch dir="rtl" className="[&>span[data-state=checked]]:-translate-x-4" checked={separate} onCheckedChange={(v) => { setSeparateWomen(v); setPlan(null); }} aria-label="سرویس مجزای بانوان" />
         </label>
 
         <div className="mt-4 grid gap-3 lg:grid-cols-2">
