@@ -14,7 +14,7 @@ import { toEnDigits } from "@/lib/fa";
 import { LocationPicker } from "@/components/map/LocationPicker";
 
 export const Route = createFileRoute("/_authenticated/admin/settings")({
-  head: () => ({ meta: [{ title: "تنظیمات شرکت | برسو" }, { name: "description", content: "محل کار و ساعت‌های سرویس برسو" }] }),
+  head: () => ({ meta: [{ title: "تنظیمات شرکت · مدیر | برسو" }, { name: "description", content: "تنظیمات شرکت · مدیر در سامانهٔ حمل‌ونقل کارکنان مهندسی برسو." }, { property: "og:title", content: "تنظیمات شرکت · مدیر | برسو" }, { property: "og:description", content: "تنظیمات شرکت · مدیر در سامانهٔ حمل‌ونقل کارکنان مهندسی برسو." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   loader: ({ context }) => context.queryClient.ensureQueryData(settingsQuery),
   component: SettingsPage,
 });

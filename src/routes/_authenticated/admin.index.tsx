@@ -7,7 +7,7 @@ import { driversQuery, employeesQuery, meQuery, settingsQuery, vehiclesQuery } f
 import { formatTime, formatToman, toFaDigits, TRANSPORT_PREF_LABEL } from "@/lib/fa";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
-  head: () => ({ meta: [{ title: "داشبورد مدیریت | برسو" }] }),
+  head: () => ({ meta: [{ title: "داشبورد مدیریت · مدیر | برسو" }, { name: "description", content: "داشبورد مدیریت · مدیر در سامانهٔ حمل‌ونقل کارکنان مهندسی برسو." }, { property: "og:title", content: "داشبورد مدیریت · مدیر | برسو" }, { property: "og:description", content: "داشبورد مدیریت · مدیر در سامانهٔ حمل‌ونقل کارکنان مهندسی برسو." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   loader: ({ context }) =>
     Promise.all([
       context.queryClient.ensureQueryData(driversQuery),

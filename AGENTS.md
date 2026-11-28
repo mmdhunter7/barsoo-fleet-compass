@@ -39,3 +39,5 @@ use the editor.
 - Women get separate vehicles (`separateGroups` in `src/lib/vrp.ts`) by default when a shift's women riders reach `WOMEN_SEPARATE_THRESHOLD`; the admin can toggle it. Why: requested separate women's service when many women ride.
 - Company contact details (phone, fax, email, postal code, head-office address) live in the `CONTACT` constant in `src/routes/index.tsx`. Why: one place to update.
 - The founding year is written in the Persian calendar (۱۳۷۲), never 1993. Why: user preference.
+- Standby history uses a separate snapshot table with database-timed finalization and an immutable trigger; it is never joined into operational queries. Why: retention and cancellation must survive navigation without affecting transport.
+- Admin history reads use indexed date/id keyset pagination with bounded batches. Why: old records remain reachable without loading the whole archive.

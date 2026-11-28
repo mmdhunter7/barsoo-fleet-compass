@@ -13,7 +13,7 @@ import { driversQuery, vehiclesQuery, type DriverWithRefs } from "@/lib/queries"
 import { formatToman, toFaDigits } from "@/lib/fa";
 
 export const Route = createFileRoute("/_authenticated/admin/drivers")({
-  head: () => ({ meta: [{ title: "مدیریت رانندگان | برسو" }] }),
+  head: () => ({ meta: [{ title: "مدیریت رانندگان · مدیر | برسو" }, { name: "description", content: "مدیریت رانندگان · مدیر در سامانهٔ حمل‌ونقل کارکنان مهندسی برسو." }, { property: "og:title", content: "مدیریت رانندگان · مدیر | برسو" }, { property: "og:description", content: "مدیریت رانندگان · مدیر در سامانهٔ حمل‌ونقل کارکنان مهندسی برسو." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(driversQuery), context.queryClient.ensureQueryData(vehiclesQuery)]),
   component: DriversPage,
 });

@@ -15,7 +15,7 @@ import { toFaDigits } from "@/lib/fa";
 
 import { ConfirmDelete } from "@/components/app/ConfirmDelete";
 export const Route = createFileRoute("/_authenticated/admin/sms")({
-  head: () => ({ meta: [{ title: "سامانهٔ پیامک | برسو" }] }),
+  head: () => ({ meta: [{ title: "سامانهٔ پیامک · مدیر | برسو" }, { name: "description", content: "سامانهٔ پیامک · مدیر در سامانهٔ حمل‌ونقل کارکنان مهندسی برسو." }, { property: "og:title", content: "سامانهٔ پیامک · مدیر | برسو" }, { property: "og:description", content: "سامانهٔ پیامک · مدیر در سامانهٔ حمل‌ونقل کارکنان مهندسی برسو." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(settingsQuery), context.queryClient.ensureQueryData(smsOutboxQuery)]),
   component: SmsPage,
 });

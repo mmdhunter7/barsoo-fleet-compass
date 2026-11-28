@@ -24,7 +24,7 @@ import { readError } from "@/lib/errors";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/admin/planning")({
-  head: () => ({ meta: [{ title: "چینش هوشمند سرویس‌ها | برسو" }, { name: "description", content: "تخصیص کارکنان به خودروها با کوتاه‌ترین مسیر جاده‌ای" }] }),
+  head: () => ({ meta: [{ title: "چینش هوشمند سرویس‌ها · مدیر | برسو" }, { name: "description", content: "چینش هوشمند سرویس‌ها · مدیر در سامانهٔ حمل‌ونقل کارکنان مهندسی برسو." }, { property: "og:title", content: "چینش هوشمند سرویس‌ها · مدیر | برسو" }, { property: "og:description", content: "چینش هوشمند سرویس‌ها · مدیر در سامانهٔ حمل‌ونقل کارکنان مهندسی برسو." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   loader: ({ context }) =>
     Promise.all([
       context.queryClient.ensureQueryData(driversQuery),

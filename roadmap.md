@@ -40,9 +40,9 @@
 - [ ] SMS provider account/key for real sending
 
 ## Standby records and history
-- [ ] Standby-only records with a server-enforced 15-second cancellation window and immutable final history
-- [ ] Date-range search and bounded pagination for missions and standby
-- [ ] Tests and signed-in verification
+- [x] Standby-only records with a server-enforced 15-second cancellation window and immutable final history
+- [x] Date-range search and bounded pagination for missions and standby
+- [x] Tests and signed-in verification (temporary test admin; submission/cancel/reload, 21-row archive pagination, locked UI, desktop/mobile)
 
 ## Later stages
 - [ ] Payroll & financial reports (PDF/Excel)

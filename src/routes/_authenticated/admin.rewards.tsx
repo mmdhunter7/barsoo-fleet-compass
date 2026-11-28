@@ -15,7 +15,7 @@ import { toEnDigits } from "@/lib/fa";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/admin/rewards")({
-  head: () => ({ meta: [{ title: "پاداش و جریمه | برسو" }] }),
+  head: () => ({ meta: [{ title: "پاداش و جریمه · مدیر | برسو" }, { name: "description", content: "پاداش و جریمه · مدیر در سامانهٔ حمل‌ونقل کارکنان مهندسی برسو." }, { property: "og:title", content: "پاداش و جریمه · مدیر | برسو" }, { property: "og:description", content: "پاداش و جریمه · مدیر در سامانهٔ حمل‌ونقل کارکنان مهندسی برسو." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   loader: ({ context }) =>
     Promise.all([context.queryClient.ensureQueryData(rewardsQuery), context.queryClient.ensureQueryData(driversQuery), context.queryClient.ensureQueryData(employeesQuery)]),
   component: RewardsPage,

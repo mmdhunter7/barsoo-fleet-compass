@@ -13,7 +13,7 @@ import { ROLE_LABEL, toFaDigits } from "@/lib/fa";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/admin/messages")({
-  head: () => ({ meta: [{ title: "پیام‌ها | برسو" }] }),
+  head: () => ({ meta: [{ title: "پیام‌ها · مدیر | برسو" }, { name: "description", content: "پیام‌ها · مدیر در سامانهٔ حمل‌ونقل کارکنان مهندسی برسو." }, { property: "og:title", content: "پیام‌ها · مدیر | برسو" }, { property: "og:description", content: "پیام‌ها · مدیر در سامانهٔ حمل‌ونقل کارکنان مهندسی برسو." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   loader: ({ context }) => context.queryClient.ensureQueryData(messagesQuery),
   component: MessagesPage,
 });

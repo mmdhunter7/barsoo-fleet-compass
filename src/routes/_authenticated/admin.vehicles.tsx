@@ -16,7 +16,7 @@ import { driversQuery, vehiclesQuery, type Vehicle } from "@/lib/queries";
 import { toEnDigits, toFaDigits } from "@/lib/fa";
 
 export const Route = createFileRoute("/_authenticated/admin/vehicles")({
-  head: () => ({ meta: [{ title: "خودروها | برسو" }] }),
+  head: () => ({ meta: [{ title: "خودروها · مدیر | برسو" }, { name: "description", content: "خودروها · مدیر در سامانهٔ حمل‌ونقل کارکنان مهندسی برسو." }, { property: "og:title", content: "خودروها · مدیر | برسو" }, { property: "og:description", content: "خودروها · مدیر در سامانهٔ حمل‌ونقل کارکنان مهندسی برسو." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(vehiclesQuery), context.queryClient.ensureQueryData(driversQuery)]),
   component: VehiclesPage,
 });

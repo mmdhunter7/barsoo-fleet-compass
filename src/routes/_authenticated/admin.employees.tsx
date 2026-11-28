@@ -14,7 +14,7 @@ import { employeesQuery, type EmployeeWithRefs } from "@/lib/queries";
 import { TRANSPORT_PREF_LABEL, genderLabel, toFaDigits } from "@/lib/fa";
 
 export const Route = createFileRoute("/_authenticated/admin/employees")({
-  head: () => ({ meta: [{ title: "مدیریت کارکنان | برسو" }] }),
+  head: () => ({ meta: [{ title: "مدیریت کارکنان · مدیر | برسو" }, { name: "description", content: "مدیریت کارکنان · مدیر در سامانهٔ حمل‌ونقل کارکنان مهندسی برسو." }, { property: "og:title", content: "مدیریت کارکنان · مدیر | برسو" }, { property: "og:description", content: "مدیریت کارکنان · مدیر در سامانهٔ حمل‌ونقل کارکنان مهندسی برسو." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   loader: ({ context }) => context.queryClient.ensureQueryData(employeesQuery),
   component: EmployeesPage,
 });

@@ -8,7 +8,7 @@ import { formatTime, formatToman, toFaDigits } from "@/lib/fa";
 import { MyService, shiftSummary, useMyMissions } from "@/components/missions/MyService";
 
 export const Route = createFileRoute("/_authenticated/driver/")({
-  head: () => ({ meta: [{ title: "پیشخوان راننده | برسو" }] }),
+  head: () => ({ meta: [{ title: "پیشخوان راننده · راننده | برسو" }, { name: "description", content: "پیشخوان راننده · راننده در سامانهٔ حمل‌ونقل کارکنان مهندسی برسو." }, { property: "og:title", content: "پیشخوان راننده · راننده | برسو" }, { property: "og:description", content: "پیشخوان راننده · راننده در سامانهٔ حمل‌ونقل کارکنان مهندسی برسو." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   loader: async ({ context }) => {
     const me = await context.queryClient.ensureQueryData(meQuery);
     if (me) await context.queryClient.ensureQueryData(myDriverQuery(me.id));

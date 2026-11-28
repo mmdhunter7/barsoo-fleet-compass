@@ -8,7 +8,7 @@ import { formatTime, toFaDigits, TRANSPORT_PREF_LABEL } from "@/lib/fa";
 import { MyService, shiftSummary, useMyMissions } from "@/components/missions/MyService";
 
 export const Route = createFileRoute("/_authenticated/employee/")({
-  head: () => ({ meta: [{ title: "پیشخوان کارمند | برسو" }] }),
+  head: () => ({ meta: [{ title: "پیشخوان کارمند · کارمند | برسو" }, { name: "description", content: "پیشخوان کارمند · کارمند در سامانهٔ حمل‌ونقل کارکنان مهندسی برسو." }, { property: "og:title", content: "پیشخوان کارمند · کارمند | برسو" }, { property: "og:description", content: "پیشخوان کارمند · کارمند در سامانهٔ حمل‌ونقل کارکنان مهندسی برسو." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   loader: async ({ context }) => {
     const me = await context.queryClient.ensureQueryData(meQuery);
     if (me) await context.queryClient.ensureQueryData(myEmployeeQuery(me.id));

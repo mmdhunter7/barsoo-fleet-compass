@@ -2,6 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { AppRole } from "@/lib/fa";
 import type { Database } from "@/integrations/supabase/types";
+import { historyFilterSchema, historyPage, HISTORY_PAGE_SIZE, type HistoryFilter } from "@/lib/history";
 
 export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 export type Vehicle = Database["public"]["Tables"]["vehicles"]["Row"];
@@ -188,5 +189,35 @@ export const restrictionsQuery = queryOptions({
     const { data, error } = await supabase.from("ride_restrictions").select("*").order("created_at", { ascending: true });
     if (error) throw error;
     return data ?? [];
+  },
+});
+
+export type StandbyRecord = Database["public"]["Tables"]["standby_records"]["Row"];
+
+export const missionHistoryQuery = (filter: HistoryFilter) => queryOptions({
+  queryKey: ["missions", "history", filter],
+  queryFn: async () => {
+    const f = historyFilterSchema.parse(filter);
+    let q = supabase.from("missions").select("*, stops:mission_stops(*)")
+      .gte("mission_date", f.from).lte("mission_date", f.to)
+      .order("mission_date", { ascending: false }).order("id", { ascending: false }).limit(HISTORY_PAGE_SIZE + 1);
+    if (f.cursor) q = q.or(`mission_date.lt.${f.cursor.date},and(mission_date.eq.${f.cursor.date},id.lt.${f.cursor.id})`);
+    const { data, error } = await q;
+    if (error) throw error;
+    return historyPage(sortStops((data ?? []) as MissionWithStops[]), (r) => r.mission_date);
+  },
+});
+
+export const standbyHistoryQuery = (filter: HistoryFilter) => queryOptions({
+  queryKey: ["standby-history", filter],
+  queryFn: async () => {
+    const f = historyFilterSchema.parse(filter);
+    let q = supabase.from("standby_records").select("*")
+      .gte("duty_date", f.from).lte("duty_date", f.to)
+      .order("duty_date", { ascending: false }).order("id", { ascending: false }).limit(HISTORY_PAGE_SIZE + 1);
+    if (f.cursor) q = q.or(`duty_date.lt.${f.cursor.date},and(duty_date.eq.${f.cursor.date},id.lt.${f.cursor.id})`);
+    const { data, error } = await q;
+    if (error) throw error;
+    return historyPage(data ?? [], (r) => r.duty_date);
   },
 });
