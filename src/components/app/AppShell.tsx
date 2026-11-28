@@ -29,7 +29,7 @@ export function AppShell({ me, nav, children }: { me: Me; nav: NavItem[]; childr
   }
   return (
     <div className="flex min-h-screen w-full bg-background">
-      <aside className={cn("sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground", !collapsed && "lg:flex")}>
+      <aside className={cn("sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-l border-sidebar-border bg-sidebar bg-gradient-sidebar text-sidebar-foreground", !collapsed && "lg:flex")}>
         <SidebarBody me={me} nav={nav} />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
@@ -41,7 +41,7 @@ export function AppShell({ me, nav, children }: { me: Me; nav: NavItem[]; childr
                   <Menu />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-64 border-0 bg-sidebar p-0 text-sidebar-foreground">
+              <SheetContent side="right" className="w-64 border-0 bg-sidebar bg-gradient-sidebar p-0 text-sidebar-foreground [&>button]:left-4 [&>button]:right-auto [&>button]:grid [&>button]:h-8 [&>button]:w-8 [&>button]:place-items-center [&>button]:bg-sidebar-accent">
                 <SheetTitle className="sr-only">منوی اصلی</SheetTitle>
                 <SidebarBody me={me} nav={nav} onNavigate={() => setOpen(false)} />
               </SheetContent>
@@ -78,9 +78,9 @@ function SidebarBody({ me, nav, onNavigate }: { me: Me; nav: NavItem[]; onNaviga
 
   return (
     <div className="flex h-full flex-col">
-      <div className="px-5 py-5">
+      <div className={cn("px-5 py-5", onNavigate && "pt-16")}>
         <Link to="/" onClick={onNavigate}>
-          <Brand tone="light" />
+          <Brand />
         </Link>
       </div>
       <div className="mx-4 mb-4 rounded-2xl bg-sidebar-accent px-4 py-3 text-xs">

@@ -47,7 +47,8 @@
 ## Later stages
 - [x] Remove standby tabs and registration from missions; keep only the dedicated standby page
 - [x] Fix switch thumb motion for RTL (on moves left)
-- [ ] Add supplied engineers and drivers with requested name prefixes (waiting for user's list)
+- [x] Add the 10 supplied engineers and 6 drivers through existing account creation (verified after reload; unknown details left blank, random passwords for admin to reset)
+- [x] Light logo-inspired gradient menu and separate close-button space
 - [x] Separate standby page in the administrator hamburger menu
 - [ ] Hide Lovable badge (publishing setting requires eligible plan/editor permission)
 - [ ] Payroll & financial reports (PDF/Excel)

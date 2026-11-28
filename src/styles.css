@@ -106,16 +106,17 @@
   --chart-3: oklch(0.85 0.1 180);
   --chart-4: oklch(0.75 0.14 75);
   --chart-5: oklch(0.8 0.15 80);
-  --sidebar: oklch(0.3 0.058 185);
-  --sidebar-foreground: oklch(0.94 0.02 180);
-  --sidebar-primary: oklch(0.82 0.13 182);
+  --sidebar: oklch(0.98 0.015 175);
+  --sidebar-foreground: oklch(0.3 0.05 185);
+  --sidebar-primary: oklch(0.48 0.1 182);
   --sidebar-primary-foreground: oklch(0.25 0.05 185);
-  --sidebar-accent: oklch(0.37 0.06 185);
-  --sidebar-accent-foreground: oklch(0.98 0.01 180);
-  --sidebar-border: oklch(1 0 0 / 8%);
+  --sidebar-accent: oklch(0.92 0.045 175);
+  --sidebar-accent-foreground: oklch(0.3 0.06 185);
+  --sidebar-border: oklch(0.87 0.035 175);
   --sidebar-ring: oklch(0.72 0.13 182);
 
   --gradient-brand: linear-gradient(120deg, var(--primary) 0%, var(--cyan) 45%, var(--electric) 100%);
+  --gradient-sidebar: linear-gradient(155deg, var(--sidebar) 0%, color-mix(in oklab, var(--success) 15%, var(--card)) 48%, color-mix(in oklab, var(--cyan) 18%, var(--card)) 100%);
   --gradient-brand-soft: linear-gradient(135deg, color-mix(in oklab, var(--primary) 14%, transparent), color-mix(in oklab, var(--electric) 10%, transparent));
   --gradient-hero: radial-gradient(1200px 600px at 85% -10%, color-mix(in oklab, var(--primary) 45%, transparent), transparent 60%),
     radial-gradient(900px 500px at 0% 30%, color-mix(in oklab, var(--violet) 30%, transparent), transparent 60%),
@@ -163,6 +164,9 @@
 
 @utility bg-gradient-brand {
   background-image: var(--gradient-brand);
+}
+@utility bg-gradient-sidebar {
+  background-image: var(--gradient-sidebar);
 }
 @utility bg-gradient-brand-soft {
   background-image: var(--gradient-brand-soft);
