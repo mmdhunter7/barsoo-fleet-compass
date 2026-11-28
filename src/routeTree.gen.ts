@@ -26,6 +26,7 @@ import { Route as AuthenticatedAdminPlanningRouteImport } from './routes/_authen
 import { Route as AuthenticatedAdminRewardsRouteImport } from './routes/_authenticated/admin.rewards'
 import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated/admin.settings'
 import { Route as AuthenticatedAdminSmsRouteImport } from './routes/_authenticated/admin.sms'
+import { Route as AuthenticatedAdminStandbyRouteImport } from './routes/_authenticated/admin.standby'
 import { Route as AuthenticatedAdminVehiclesRouteImport } from './routes/_authenticated/admin.vehicles'
 import { Route as AuthenticatedDriverIndexRouteImport } from './routes/_authenticated/driver.index'
 import { Route as AuthenticatedDriverAccountRouteImport } from './routes/_authenticated/driver.account'
@@ -128,6 +129,12 @@ const AuthenticatedAdminSmsRoute = AuthenticatedAdminSmsRouteImport.update({
   path: '/sms',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const AuthenticatedAdminStandbyRoute =
+  AuthenticatedAdminStandbyRouteImport.update({
+    id: '/standby',
+    path: '/standby',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminVehiclesRoute =
   AuthenticatedAdminVehiclesRouteImport.update({
     id: '/vehicles',
@@ -199,6 +206,7 @@ export interface FileRoutesByFullPath {
   '/admin/rewards': typeof AuthenticatedAdminRewardsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/sms': typeof AuthenticatedAdminSmsRoute
+  '/admin/standby': typeof AuthenticatedAdminStandbyRoute
   '/admin/vehicles': typeof AuthenticatedAdminVehiclesRoute
   '/driver/account': typeof AuthenticatedDriverAccountRoute
   '/driver/messages': typeof AuthenticatedDriverMessagesRoute
@@ -223,6 +231,7 @@ export interface FileRoutesByTo {
   '/admin/rewards': typeof AuthenticatedAdminRewardsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/sms': typeof AuthenticatedAdminSmsRoute
+  '/admin/standby': typeof AuthenticatedAdminStandbyRoute
   '/admin/vehicles': typeof AuthenticatedAdminVehiclesRoute
   '/driver/account': typeof AuthenticatedDriverAccountRoute
   '/driver/messages': typeof AuthenticatedDriverMessagesRoute
@@ -252,6 +261,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/rewards': typeof AuthenticatedAdminRewardsRoute
   '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/_authenticated/admin/sms': typeof AuthenticatedAdminSmsRoute
+  '/_authenticated/admin/standby': typeof AuthenticatedAdminStandbyRoute
   '/_authenticated/admin/vehicles': typeof AuthenticatedAdminVehiclesRoute
   '/_authenticated/driver/account': typeof AuthenticatedDriverAccountRoute
   '/_authenticated/driver/messages': typeof AuthenticatedDriverMessagesRoute
@@ -281,6 +291,7 @@ export interface FileRouteTypes {
     | '/admin/rewards'
     | '/admin/settings'
     | '/admin/sms'
+    | '/admin/standby'
     | '/admin/vehicles'
     | '/driver/account'
     | '/driver/messages'
@@ -305,6 +316,7 @@ export interface FileRouteTypes {
     | '/admin/rewards'
     | '/admin/settings'
     | '/admin/sms'
+    | '/admin/standby'
     | '/admin/vehicles'
     | '/driver/account'
     | '/driver/messages'
@@ -333,6 +345,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/rewards'
     | '/_authenticated/admin/settings'
     | '/_authenticated/admin/sms'
+    | '/_authenticated/admin/standby'
     | '/_authenticated/admin/vehicles'
     | '/_authenticated/driver/account'
     | '/_authenticated/driver/messages'
@@ -473,6 +486,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminSmsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/standby': {
+      id: '/_authenticated/admin/standby'
+      path: '/standby'
+      fullPath: '/admin/standby'
+      preLoaderRoute: typeof AuthenticatedAdminStandbyRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/vehicles': {
       id: '/_authenticated/admin/vehicles'
       path: '/vehicles'
@@ -549,6 +569,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminRewardsRoute: typeof AuthenticatedAdminRewardsRoute
   AuthenticatedAdminSettingsRoute: typeof AuthenticatedAdminSettingsRoute
   AuthenticatedAdminSmsRoute: typeof AuthenticatedAdminSmsRoute
+  AuthenticatedAdminStandbyRoute: typeof AuthenticatedAdminStandbyRoute
   AuthenticatedAdminVehiclesRoute: typeof AuthenticatedAdminVehiclesRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
@@ -563,6 +584,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminRewardsRoute: AuthenticatedAdminRewardsRoute,
   AuthenticatedAdminSettingsRoute: AuthenticatedAdminSettingsRoute,
   AuthenticatedAdminSmsRoute: AuthenticatedAdminSmsRoute,
+  AuthenticatedAdminStandbyRoute: AuthenticatedAdminStandbyRoute,
   AuthenticatedAdminVehiclesRoute: AuthenticatedAdminVehiclesRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
 }
