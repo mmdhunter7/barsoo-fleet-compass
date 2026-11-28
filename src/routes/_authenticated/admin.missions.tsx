@@ -7,7 +7,6 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { EmptyState, PageHeader } from "@/components/app/AppShell";
 import { MissionCard } from "@/components/missions/MissionView";
-import { StandbyForm, StandbyHistory } from "@/components/missions/StandbyHistory";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -21,7 +20,7 @@ import { iranToday } from "@/lib/time";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/admin/missions")({
-  head: () => ({ meta: [{ title: "سوابق ماموریت و در اختیار | برسو" }, { name: "description", content: "ثبت ماموریت و سوابق در اختیار رانندگان برسو با جست‌وجوی تاریخی." }, { property: "og:title", content: "سوابق ماموریت و در اختیار | برسو" }, { property: "og:description", content: "سوابق رانندگان برسو، ماموریت‌ها و در اختیار به تفکیک تاریخ." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "سوابق ماموریت‌ها | برسو" }, { name: "description", content: "ثبت ماموریت‌ها و جست‌وجوی تاریخی سرویس‌های رانندگان برسو." }, { property: "og:title", content: "سوابق ماموریت‌ها | برسو" }, { property: "og:description", content: "سوابق ماموریت‌ها و سرویس‌های برسو به تفکیک تاریخ." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   loader: ({ context }) =>
     Promise.all([context.queryClient.ensureQueryData(driversQuery), context.queryClient.ensureQueryData(employeesQuery), context.queryClient.ensureQueryData(settingsQuery)]),
   component: MissionsPage,
@@ -39,13 +38,12 @@ function MissionsPage() {
   const days = useMemo(() => Array.from({ length: 7 }, (_, i) => iranToday(i)), []);
   const [date, setDate] = useState(iranToday());
   const [toDate, setToDate] = useState(iranToday());
-  const [tab, setTab] = useState<"mission" | "standby">("mission");
   const [cursors, setCursors] = useState<Array<{ date: string; id: string }>>([]);
   const [open, setOpen] = useState(false);
   const [smsBusy, setSmsBusy] = useState<string | null>(null);
   const filter = { from: date, to: toDate, cursor: cursors.at(-1) ?? null };
-  const missions = useQuery({ ...missionHistoryQuery(filter), enabled: tab === "mission" && date <= toDate });
-  const refresh = () => Promise.all([queryClient.invalidateQueries({ queryKey: ["missions"] }), queryClient.invalidateQueries({ queryKey: ["sms-outbox"] }), queryClient.invalidateQueries({ queryKey: ["standby-history"] })]);
+  const missions = useQuery({ ...missionHistoryQuery(filter), enabled: Boolean(date && toDate && date <= toDate) });
+  const refresh = () => Promise.all([queryClient.invalidateQueries({ queryKey: ["missions"] }), queryClient.invalidateQueries({ queryKey: ["sms-outbox"] })]);
   function selectDay(day: string) { setDate(day); setToDate(day); setCursors([]); }
 
   async function sendSms(id: string) {
@@ -71,10 +69,9 @@ function MissionsPage() {
   return (
     <div>
       <PageHeader
-        title="ماموریت‌ها و در اختیار"
+        title="ماموریت‌ها"
         actions={<Button variant="hero" size="lg" onClick={() => setOpen(true)}><Plus /> ثبت جدید</Button>}
       />
-      <div className="mb-4 flex gap-2"><Button variant={tab === "mission" ? "default" : "outline"} onClick={() => { setTab("mission"); setCursors([]); }}>ماموریت و سرویس</Button><Button variant={tab === "standby" ? "default" : "outline"} onClick={() => { setTab("standby"); setCursors([]); }}>در اختیار</Button></div>
       <div className="mb-4 grid gap-3 sm:grid-cols-2">
         <div className="space-y-1"><Label htmlFor="history-from">از تاریخ</Label><Input id="history-from" type="date" dir="ltr" value={date} onChange={(e) => { setDate(e.target.value); setCursors([]); }} /><p className="text-xs text-muted-foreground">{date ? formatJalali(`${date}T12:00:00Z`) : ""}</p></div>
         <div className="space-y-1"><Label htmlFor="history-to">تا تاریخ</Label><Input id="history-to" type="date" dir="ltr" value={toDate} onChange={(e) => { setToDate(e.target.value); setCursors([]); }} /><p className="text-xs text-muted-foreground">{toDate ? formatJalali(`${toDate}T12:00:00Z`) : ""}</p></div>
@@ -87,7 +84,7 @@ function MissionsPage() {
           </Button>
         ))}
       </div>
-      {!date || !toDate || date > toDate ? <p role="alert" className="text-destructive">بازهٔ تاریخ معتبر انتخاب کنید.</p> : tab === "standby" ? <StandbyHistory filter={filter} previous={cursors.length ? () => setCursors((c) => c.slice(0, -1)) : null} next={(c) => setCursors((all) => [...all, c])} /> : missions.error ? <p role="alert" className="text-destructive">{readError(missions.error)}</p> : missions.isLoading ? (
+      {!date || !toDate || date > toDate ? <p role="alert" className="text-destructive">بازهٔ تاریخ معتبر انتخاب کنید.</p> : missions.error ? <p role="alert" className="text-destructive">{readError(missions.error)}</p> : missions.isLoading ? (
         <div className="grid place-items-center rounded-3xl border bg-card py-16"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
       ) : missions.data?.rows.length ? (
         <div className="space-y-4">
@@ -109,7 +106,7 @@ function MissionsPage() {
       ) : (
         <EmptyState icon={CalendarClock} title="برای این روز برنامه‌ای ثبت نشده" text="از «چینش هوشمند» سرویس صبح و عصر را بسازید یا یک ماموریت جداگانه ثبت کنید." action={<Button variant="hero" onClick={() => setOpen(true)}><Plus /> ثبت ماموریت</Button>} />
       )}
-      <NewMissionDialog open={open} onOpenChange={setOpen} days={days} defaultDate={date} onStandbySaved={async (d) => { selectDay(d); setTab("standby"); setOpen(false); await refresh(); }} onSaved={async (d) => { selectDay(d); setTab("mission"); await refresh(); }} />
+      <NewMissionDialog open={open} onOpenChange={setOpen} defaultDate={date} onSaved={async (d) => { selectDay(d); await refresh(); }} />
     </div>
   );
 }
@@ -121,7 +118,7 @@ function smsResultText(r: { sent: number; queued: number; failed: number; noPhon
     : `${toFaDigits(r.queued)} پیامک ساخته شد؛ پس از راه‌اندازی سامانهٔ پیامکی ارسال می‌شود`;
 }
 
-function NewMissionDialog({ open, onOpenChange, days, defaultDate, onSaved, onStandbySaved }: { open: boolean; onOpenChange: (v: boolean) => void; days: string[]; defaultDate: string; onSaved: (date: string) => Promise<void>; onStandbySaved: (date: string) => Promise<void> }) {
+function NewMissionDialog({ open, onOpenChange, defaultDate, onSaved }: { open: boolean; onOpenChange: (v: boolean) => void; defaultDate: string; onSaved: (date: string) => Promise<void> }) {
   const { data: drivers } = useSuspenseQuery(driversQuery);
   const { data: employees } = useSuspenseQuery(employeesQuery);
   const { data: settings } = useSuspenseQuery(settingsQuery);
@@ -130,7 +127,6 @@ function NewMissionDialog({ open, onOpenChange, days, defaultDate, onSaved, onSt
   const activeDrivers = drivers.filter((d) => d.profile.is_active);
   const activeEmployees = employees.filter((e) => e.profile.is_active);
   const [date, setDate] = useState(defaultDate);
-  const [kind, setKind] = useState("mission");
   useEffect(() => { if (open) setDate(defaultDate); }, [open, defaultDate]);
   const [driverId, setDriverId] = useState("");
   const [time, setTime] = useState("08:00");
@@ -201,11 +197,10 @@ function NewMissionDialog({ open, onOpenChange, days, defaultDate, onSaved, onSt
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent dir="rtl" className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader className="text-right sm:text-right">
-          <DialogTitle>{kind === "standby" ? "ثبت در اختیار راننده" : "ثبت ماموریت راننده"}</DialogTitle>
-          <DialogDescription>{kind === "standby" ? "سابقهٔ در اختیار" : "اطلاعات ماموریت راننده"}</DialogDescription>
+          <DialogTitle>ثبت ماموریت راننده</DialogTitle>
+          <DialogDescription>اطلاعات ماموریت راننده</DialogDescription>
         </DialogHeader>
-        <div className="space-y-2"><Label htmlFor="record-kind">نوع ثبت</Label><select id="record-kind" value={kind} onChange={(e) => setKind(e.target.value)} className={selectCls}><option value="mission">ماموریت</option><option value="standby">در اختیار</option></select></div>
-        {kind === "standby" ? <StandbyForm key={defaultDate} drivers={drivers} defaultDate={defaultDate} onSaved={onStandbySaved} /> : <form onSubmit={onSubmit} className="space-y-4">
+        <form onSubmit={onSubmit} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="space-y-2">
               <Label htmlFor="ms-driver">راننده</Label>
@@ -241,7 +236,7 @@ function NewMissionDialog({ open, onOpenChange, days, defaultDate, onSaved, onSt
             <input type="checkbox" checked={autoSms} onChange={(e) => setAutoSms(e.target.checked)} className="h-4 w-4 accent-[var(--primary)]" /> پیامک راننده بلافاصله پس از ثبت ساخته و ارسال شود
           </label>
           <Button type="submit" variant="hero" size="lg" className="w-full" disabled={busy}>{busy ? <Loader2 className="animate-spin" /> : <Plus />} ثبت ماموریت</Button>
-        </form>}
+        </form>
       </DialogContent>
     </Dialog>
   );

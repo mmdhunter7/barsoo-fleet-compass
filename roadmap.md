@@ -45,6 +45,9 @@
 - [x] Tests and signed-in verification (temporary test admin; submission/cancel/reload, 21-row archive pagination, locked UI, desktop/mobile)
 
 ## Later stages
+- [x] Remove standby tabs and registration from missions; keep only the dedicated standby page
+- [x] Fix switch thumb motion for RTL (on moves left)
+- [ ] Add supplied engineers and drivers with requested name prefixes (waiting for user's list)
 - [x] Separate standby page in the administrator hamburger menu
 - [ ] Hide Lovable badge (publishing setting requires eligible plan/editor permission)
 - [ ] Payroll & financial reports (PDF/Excel)
