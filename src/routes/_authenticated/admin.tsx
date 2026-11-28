@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { Award, Bus, CalendarClock, LayoutDashboard, MessageSquareText, Route as RouteIcon, Send, Settings, UserCircle, Users, UsersRound } from "lucide-react";
+import { Award, Bus, CalendarClock, ClipboardList, LayoutDashboard, MessageSquareText, Route as RouteIcon, Send, Settings, UserCircle, Users, UsersRound } from "lucide-react";
 import { AppShell, type NavItem } from "@/components/app/AppShell";
 import { requireRole } from "@/lib/guards";
 import { meQuery, unreadMessagesQuery } from "@/lib/queries";
@@ -14,6 +14,7 @@ const NAV: NavItem[] = [
   { to: "/admin", label: "داشبورد", icon: LayoutDashboard, exact: true },
   { to: "/admin/planning", label: "چینش هوشمند", icon: RouteIcon },
   { to: "/admin/missions", label: "ماموریت‌ها", icon: CalendarClock },
+  { to: "/admin/standby", label: "در اختیار", icon: ClipboardList },
   { to: "/admin/drivers", label: "مدیریت رانندگان", icon: Users },
   { to: "/admin/employees", label: "مدیریت کارکنان", icon: UsersRound },
   { to: "/admin/vehicles", label: "خودروها", icon: Bus },

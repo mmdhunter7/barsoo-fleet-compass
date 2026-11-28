@@ -1,0 +1,44 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { Plus } from "lucide-react";
+import { PageHeader } from "@/components/app/AppShell";
+import { StandbyForm, StandbyHistory } from "@/components/missions/StandbyHistory";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { driversQuery } from "@/lib/queries";
+import { iranToday } from "@/lib/time";
+import { formatJalali } from "@/lib/fa";
+
+export const Route = createFileRoute("/_authenticated/admin/standby")({
+  head: () => ({ meta: [
+    { title: "در اختیار رانندگان | برسو" },
+    { name: "description", content: "ثبت و جست‌وجوی تاریخ سوابق در اختیار رانندگان برسو." },
+    { property: "og:title", content: "در اختیار رانندگان | برسو" },
+    { property: "og:description", content: "بایگانی سوابق در اختیار رانندگان برسو به تفکیک تاریخ." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(driversQuery),
+  component: StandbyPage,
+});
+
+function StandbyPage() {
+  const { data: drivers } = useSuspenseQuery(driversQuery);
+  const client = useQueryClient();
+  const [from, setFrom] = useState(iranToday());
+  const [to, setTo] = useState(iranToday());
+  const [open, setOpen] = useState(false);
+  const [cursors, setCursors] = useState<Array<{ date: string; id: string }>>([]);
+  return <div>
+    <PageHeader title="در اختیار" actions={<Button variant="hero" onClick={() => setOpen(true)}><Plus /> ثبت در اختیار</Button>} />
+    <div className="mb-6 grid gap-4 sm:grid-cols-2">
+      <div className="space-y-2"><Label htmlFor="standby-from">از تاریخ</Label><Input id="standby-from" type="date" dir="ltr" value={from} onChange={(e) => { setFrom(e.target.value); setCursors([]); }} /><p className="text-xs text-muted-foreground">{from ? formatJalali(`${from}T12:00:00Z`) : ""}</p></div>
+      <div className="space-y-2"><Label htmlFor="standby-to">تا تاریخ</Label><Input id="standby-to" type="date" dir="ltr" value={to} onChange={(e) => { setTo(e.target.value); setCursors([]); }} /><p className="text-xs text-muted-foreground">{to ? formatJalali(`${to}T12:00:00Z`) : ""}</p></div>
+    </div>
+    {!from || !to || from > to ? <p role="alert" className="text-destructive">بازهٔ تاریخ معتبر انتخاب کنید.</p> : <StandbyHistory filter={{ from, to, cursor: cursors.at(-1) ?? null }} previous={cursors.length ? () => setCursors((all) => all.slice(0, -1)) : null} next={(cursor) => setCursors((all) => [...all, cursor])} />}
+    <Dialog open={open} onOpenChange={setOpen}><DialogContent dir="rtl"><DialogHeader className="text-right sm:text-right"><DialogTitle>ثبت در اختیار راننده</DialogTitle><DialogDescription>سابقهٔ در اختیار</DialogDescription></DialogHeader><StandbyForm key={open ? "open" : "closed"} drivers={drivers} defaultDate={from || iranToday()} onSaved={async (date) => { setFrom(date); setTo(date); setCursors([]); setOpen(false); await client.invalidateQueries({ queryKey: ["standby-history"] }); }} /></DialogContent></Dialog>
+  </div>;
+}

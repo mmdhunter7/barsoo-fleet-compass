@@ -45,5 +45,7 @@
 - [x] Tests and signed-in verification (temporary test admin; submission/cancel/reload, 21-row archive pagination, locked UI, desktop/mobile)
 
 ## Later stages
+- [x] Separate standby page in the administrator hamburger menu
+- [ ] Hide Lovable badge (publishing setting requires eligible plan/editor permission)
 - [ ] Payroll & financial reports (PDF/Excel)
 - [ ] Reports & analytics
