@@ -10,33 +10,346 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as SetupRouteImport } from './routes/setup'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedDriverRouteImport } from './routes/_authenticated/driver'
+import { Route as AuthenticatedEmployeeRouteImport } from './routes/_authenticated/employee'
+import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
+import { Route as AuthenticatedAdminAccountRouteImport } from './routes/_authenticated/admin.account'
+import { Route as AuthenticatedAdminDriversRouteImport } from './routes/_authenticated/admin.drivers'
+import { Route as AuthenticatedAdminEmployeesRouteImport } from './routes/_authenticated/admin.employees'
+import { Route as AuthenticatedAdminMessagesRouteImport } from './routes/_authenticated/admin.messages'
+import { Route as AuthenticatedAdminMissionsRouteImport } from './routes/_authenticated/admin.missions'
+import { Route as AuthenticatedAdminPlanningRouteImport } from './routes/_authenticated/admin.planning'
+import { Route as AuthenticatedAdminRewardsRouteImport } from './routes/_authenticated/admin.rewards'
+import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated/admin.settings'
+import { Route as AuthenticatedAdminSmsRouteImport } from './routes/_authenticated/admin.sms'
+import { Route as AuthenticatedAdminVehiclesRouteImport } from './routes/_authenticated/admin.vehicles'
+import { Route as AuthenticatedDriverIndexRouteImport } from './routes/_authenticated/driver.index'
+import { Route as AuthenticatedDriverAccountRouteImport } from './routes/_authenticated/driver.account'
+import { Route as AuthenticatedDriverMessagesRouteImport } from './routes/_authenticated/driver.messages'
+import { Route as AuthenticatedDriverRewardsRouteImport } from './routes/_authenticated/driver.rewards'
+import { Route as AuthenticatedEmployeeIndexRouteImport } from './routes/_authenticated/employee.index'
+import { Route as AuthenticatedEmployeeAccountRouteImport } from './routes/_authenticated/employee.account'
+import { Route as AuthenticatedEmployeeMessagesRouteImport } from './routes/_authenticated/employee.messages'
+import { Route as AuthenticatedEmployeeRewardsRouteImport } from './routes/_authenticated/employee.rewards'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SetupRoute = SetupRouteImport.update({
+  id: '/setup',
+  path: '/setup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedDriverRoute = AuthenticatedDriverRouteImport.update({
+  id: '/driver',
+  path: '/driver',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedEmployeeRoute = AuthenticatedEmployeeRouteImport.update({
+  id: '/employee',
+  path: '/employee',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
+const AuthenticatedAdminAccountRoute =
+  AuthenticatedAdminAccountRouteImport.update({
+    id: '/account',
+    path: '/account',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminDriversRoute =
+  AuthenticatedAdminDriversRouteImport.update({
+    id: '/drivers',
+    path: '/drivers',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminEmployeesRoute =
+  AuthenticatedAdminEmployeesRouteImport.update({
+    id: '/employees',
+    path: '/employees',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminMessagesRoute =
+  AuthenticatedAdminMessagesRouteImport.update({
+    id: '/messages',
+    path: '/messages',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminMissionsRoute =
+  AuthenticatedAdminMissionsRouteImport.update({
+    id: '/missions',
+    path: '/missions',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminPlanningRoute =
+  AuthenticatedAdminPlanningRouteImport.update({
+    id: '/planning',
+    path: '/planning',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminRewardsRoute =
+  AuthenticatedAdminRewardsRouteImport.update({
+    id: '/rewards',
+    path: '/rewards',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminSettingsRoute =
+  AuthenticatedAdminSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminSmsRoute = AuthenticatedAdminSmsRouteImport.update({
+  id: '/sms',
+  path: '/sms',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
+const AuthenticatedAdminVehiclesRoute =
+  AuthenticatedAdminVehiclesRouteImport.update({
+    id: '/vehicles',
+    path: '/vehicles',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedDriverIndexRoute =
+  AuthenticatedDriverIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedDriverRoute,
+  } as any)
+const AuthenticatedDriverAccountRoute =
+  AuthenticatedDriverAccountRouteImport.update({
+    id: '/account',
+    path: '/account',
+    getParentRoute: () => AuthenticatedDriverRoute,
+  } as any)
+const AuthenticatedDriverMessagesRoute =
+  AuthenticatedDriverMessagesRouteImport.update({
+    id: '/messages',
+    path: '/messages',
+    getParentRoute: () => AuthenticatedDriverRoute,
+  } as any)
+const AuthenticatedDriverRewardsRoute =
+  AuthenticatedDriverRewardsRouteImport.update({
+    id: '/rewards',
+    path: '/rewards',
+    getParentRoute: () => AuthenticatedDriverRoute,
+  } as any)
+const AuthenticatedEmployeeIndexRoute =
+  AuthenticatedEmployeeIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedEmployeeRoute,
+  } as any)
+const AuthenticatedEmployeeAccountRoute =
+  AuthenticatedEmployeeAccountRouteImport.update({
+    id: '/account',
+    path: '/account',
+    getParentRoute: () => AuthenticatedEmployeeRoute,
+  } as any)
+const AuthenticatedEmployeeMessagesRoute =
+  AuthenticatedEmployeeMessagesRouteImport.update({
+    id: '/messages',
+    path: '/messages',
+    getParentRoute: () => AuthenticatedEmployeeRoute,
+  } as any)
+const AuthenticatedEmployeeRewardsRoute =
+  AuthenticatedEmployeeRewardsRouteImport.update({
+    id: '/rewards',
+    path: '/rewards',
+    getParentRoute: () => AuthenticatedEmployeeRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/setup': typeof SetupRoute
+  '/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/driver': typeof AuthenticatedDriverRouteWithChildren
+  '/employee': typeof AuthenticatedEmployeeRouteWithChildren
+  '/admin/account': typeof AuthenticatedAdminAccountRoute
+  '/admin/drivers': typeof AuthenticatedAdminDriversRoute
+  '/admin/employees': typeof AuthenticatedAdminEmployeesRoute
+  '/admin/messages': typeof AuthenticatedAdminMessagesRoute
+  '/admin/missions': typeof AuthenticatedAdminMissionsRoute
+  '/admin/planning': typeof AuthenticatedAdminPlanningRoute
+  '/admin/rewards': typeof AuthenticatedAdminRewardsRoute
+  '/admin/settings': typeof AuthenticatedAdminSettingsRoute
+  '/admin/sms': typeof AuthenticatedAdminSmsRoute
+  '/admin/vehicles': typeof AuthenticatedAdminVehiclesRoute
+  '/driver/account': typeof AuthenticatedDriverAccountRoute
+  '/driver/messages': typeof AuthenticatedDriverMessagesRoute
+  '/driver/rewards': typeof AuthenticatedDriverRewardsRoute
+  '/employee/account': typeof AuthenticatedEmployeeAccountRoute
+  '/employee/messages': typeof AuthenticatedEmployeeMessagesRoute
+  '/employee/rewards': typeof AuthenticatedEmployeeRewardsRoute
+  '/admin/': typeof AuthenticatedAdminIndexRoute
+  '/driver/': typeof AuthenticatedDriverIndexRoute
+  '/employee/': typeof AuthenticatedEmployeeIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/setup': typeof SetupRoute
+  '/admin/account': typeof AuthenticatedAdminAccountRoute
+  '/admin/drivers': typeof AuthenticatedAdminDriversRoute
+  '/admin/employees': typeof AuthenticatedAdminEmployeesRoute
+  '/admin/messages': typeof AuthenticatedAdminMessagesRoute
+  '/admin/missions': typeof AuthenticatedAdminMissionsRoute
+  '/admin/planning': typeof AuthenticatedAdminPlanningRoute
+  '/admin/rewards': typeof AuthenticatedAdminRewardsRoute
+  '/admin/settings': typeof AuthenticatedAdminSettingsRoute
+  '/admin/sms': typeof AuthenticatedAdminSmsRoute
+  '/admin/vehicles': typeof AuthenticatedAdminVehiclesRoute
+  '/driver/account': typeof AuthenticatedDriverAccountRoute
+  '/driver/messages': typeof AuthenticatedDriverMessagesRoute
+  '/driver/rewards': typeof AuthenticatedDriverRewardsRoute
+  '/employee/account': typeof AuthenticatedEmployeeAccountRoute
+  '/employee/messages': typeof AuthenticatedEmployeeMessagesRoute
+  '/employee/rewards': typeof AuthenticatedEmployeeRewardsRoute
+  '/admin': typeof AuthenticatedAdminIndexRoute
+  '/driver': typeof AuthenticatedDriverIndexRoute
+  '/employee': typeof AuthenticatedEmployeeIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/login': typeof LoginRoute
+  '/setup': typeof SetupRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/_authenticated/driver': typeof AuthenticatedDriverRouteWithChildren
+  '/_authenticated/employee': typeof AuthenticatedEmployeeRouteWithChildren
+  '/_authenticated/admin/account': typeof AuthenticatedAdminAccountRoute
+  '/_authenticated/admin/drivers': typeof AuthenticatedAdminDriversRoute
+  '/_authenticated/admin/employees': typeof AuthenticatedAdminEmployeesRoute
+  '/_authenticated/admin/messages': typeof AuthenticatedAdminMessagesRoute
+  '/_authenticated/admin/missions': typeof AuthenticatedAdminMissionsRoute
+  '/_authenticated/admin/planning': typeof AuthenticatedAdminPlanningRoute
+  '/_authenticated/admin/rewards': typeof AuthenticatedAdminRewardsRoute
+  '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
+  '/_authenticated/admin/sms': typeof AuthenticatedAdminSmsRoute
+  '/_authenticated/admin/vehicles': typeof AuthenticatedAdminVehiclesRoute
+  '/_authenticated/driver/account': typeof AuthenticatedDriverAccountRoute
+  '/_authenticated/driver/messages': typeof AuthenticatedDriverMessagesRoute
+  '/_authenticated/driver/rewards': typeof AuthenticatedDriverRewardsRoute
+  '/_authenticated/employee/account': typeof AuthenticatedEmployeeAccountRoute
+  '/_authenticated/employee/messages': typeof AuthenticatedEmployeeMessagesRoute
+  '/_authenticated/employee/rewards': typeof AuthenticatedEmployeeRewardsRoute
+  '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
+  '/_authenticated/driver/': typeof AuthenticatedDriverIndexRoute
+  '/_authenticated/employee/': typeof AuthenticatedEmployeeIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/setup'
+    | '/admin'
+    | '/driver'
+    | '/employee'
+    | '/admin/account'
+    | '/admin/drivers'
+    | '/admin/employees'
+    | '/admin/messages'
+    | '/admin/missions'
+    | '/admin/planning'
+    | '/admin/rewards'
+    | '/admin/settings'
+    | '/admin/sms'
+    | '/admin/vehicles'
+    | '/driver/account'
+    | '/driver/messages'
+    | '/driver/rewards'
+    | '/employee/account'
+    | '/employee/messages'
+    | '/employee/rewards'
+    | '/admin/'
+    | '/driver/'
+    | '/employee/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/login'
+    | '/setup'
+    | '/admin/account'
+    | '/admin/drivers'
+    | '/admin/employees'
+    | '/admin/messages'
+    | '/admin/missions'
+    | '/admin/planning'
+    | '/admin/rewards'
+    | '/admin/settings'
+    | '/admin/sms'
+    | '/admin/vehicles'
+    | '/driver/account'
+    | '/driver/messages'
+    | '/driver/rewards'
+    | '/employee/account'
+    | '/employee/messages'
+    | '/employee/rewards'
+    | '/admin'
+    | '/driver'
+    | '/employee'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/login'
+    | '/setup'
+    | '/_authenticated/admin'
+    | '/_authenticated/driver'
+    | '/_authenticated/employee'
+    | '/_authenticated/admin/account'
+    | '/_authenticated/admin/drivers'
+    | '/_authenticated/admin/employees'
+    | '/_authenticated/admin/messages'
+    | '/_authenticated/admin/missions'
+    | '/_authenticated/admin/planning'
+    | '/_authenticated/admin/rewards'
+    | '/_authenticated/admin/settings'
+    | '/_authenticated/admin/sms'
+    | '/_authenticated/admin/vehicles'
+    | '/_authenticated/driver/account'
+    | '/_authenticated/driver/messages'
+    | '/_authenticated/driver/rewards'
+    | '/_authenticated/employee/account'
+    | '/_authenticated/employee/messages'
+    | '/_authenticated/employee/rewards'
+    | '/_authenticated/admin/'
+    | '/_authenticated/driver/'
+    | '/_authenticated/employee/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  LoginRoute: typeof LoginRoute
+  SetupRoute: typeof SetupRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +361,271 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/setup': {
+      id: '/setup'
+      path: '/setup'
+      fullPath: '/setup'
+      preLoaderRoute: typeof SetupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/driver': {
+      id: '/_authenticated/driver'
+      path: '/driver'
+      fullPath: '/driver'
+      preLoaderRoute: typeof AuthenticatedDriverRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/employee': {
+      id: '/_authenticated/employee'
+      path: '/employee'
+      fullPath: '/employee'
+      preLoaderRoute: typeof AuthenticatedEmployeeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/': {
+      id: '/_authenticated/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/account': {
+      id: '/_authenticated/admin/account'
+      path: '/account'
+      fullPath: '/admin/account'
+      preLoaderRoute: typeof AuthenticatedAdminAccountRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/drivers': {
+      id: '/_authenticated/admin/drivers'
+      path: '/drivers'
+      fullPath: '/admin/drivers'
+      preLoaderRoute: typeof AuthenticatedAdminDriversRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/employees': {
+      id: '/_authenticated/admin/employees'
+      path: '/employees'
+      fullPath: '/admin/employees'
+      preLoaderRoute: typeof AuthenticatedAdminEmployeesRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/messages': {
+      id: '/_authenticated/admin/messages'
+      path: '/messages'
+      fullPath: '/admin/messages'
+      preLoaderRoute: typeof AuthenticatedAdminMessagesRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/missions': {
+      id: '/_authenticated/admin/missions'
+      path: '/missions'
+      fullPath: '/admin/missions'
+      preLoaderRoute: typeof AuthenticatedAdminMissionsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/planning': {
+      id: '/_authenticated/admin/planning'
+      path: '/planning'
+      fullPath: '/admin/planning'
+      preLoaderRoute: typeof AuthenticatedAdminPlanningRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/rewards': {
+      id: '/_authenticated/admin/rewards'
+      path: '/rewards'
+      fullPath: '/admin/rewards'
+      preLoaderRoute: typeof AuthenticatedAdminRewardsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/settings': {
+      id: '/_authenticated/admin/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AuthenticatedAdminSettingsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/sms': {
+      id: '/_authenticated/admin/sms'
+      path: '/sms'
+      fullPath: '/admin/sms'
+      preLoaderRoute: typeof AuthenticatedAdminSmsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/vehicles': {
+      id: '/_authenticated/admin/vehicles'
+      path: '/vehicles'
+      fullPath: '/admin/vehicles'
+      preLoaderRoute: typeof AuthenticatedAdminVehiclesRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/driver/': {
+      id: '/_authenticated/driver/'
+      path: '/'
+      fullPath: '/driver/'
+      preLoaderRoute: typeof AuthenticatedDriverIndexRouteImport
+      parentRoute: typeof AuthenticatedDriverRoute
+    }
+    '/_authenticated/driver/account': {
+      id: '/_authenticated/driver/account'
+      path: '/account'
+      fullPath: '/driver/account'
+      preLoaderRoute: typeof AuthenticatedDriverAccountRouteImport
+      parentRoute: typeof AuthenticatedDriverRoute
+    }
+    '/_authenticated/driver/messages': {
+      id: '/_authenticated/driver/messages'
+      path: '/messages'
+      fullPath: '/driver/messages'
+      preLoaderRoute: typeof AuthenticatedDriverMessagesRouteImport
+      parentRoute: typeof AuthenticatedDriverRoute
+    }
+    '/_authenticated/driver/rewards': {
+      id: '/_authenticated/driver/rewards'
+      path: '/rewards'
+      fullPath: '/driver/rewards'
+      preLoaderRoute: typeof AuthenticatedDriverRewardsRouteImport
+      parentRoute: typeof AuthenticatedDriverRoute
+    }
+    '/_authenticated/employee/': {
+      id: '/_authenticated/employee/'
+      path: '/'
+      fullPath: '/employee/'
+      preLoaderRoute: typeof AuthenticatedEmployeeIndexRouteImport
+      parentRoute: typeof AuthenticatedEmployeeRoute
+    }
+    '/_authenticated/employee/account': {
+      id: '/_authenticated/employee/account'
+      path: '/account'
+      fullPath: '/employee/account'
+      preLoaderRoute: typeof AuthenticatedEmployeeAccountRouteImport
+      parentRoute: typeof AuthenticatedEmployeeRoute
+    }
+    '/_authenticated/employee/messages': {
+      id: '/_authenticated/employee/messages'
+      path: '/messages'
+      fullPath: '/employee/messages'
+      preLoaderRoute: typeof AuthenticatedEmployeeMessagesRouteImport
+      parentRoute: typeof AuthenticatedEmployeeRoute
+    }
+    '/_authenticated/employee/rewards': {
+      id: '/_authenticated/employee/rewards'
+      path: '/rewards'
+      fullPath: '/employee/rewards'
+      preLoaderRoute: typeof AuthenticatedEmployeeRewardsRouteImport
+      parentRoute: typeof AuthenticatedEmployeeRoute
+    }
   }
 }
 
+interface AuthenticatedAdminRouteChildren {
+  AuthenticatedAdminAccountRoute: typeof AuthenticatedAdminAccountRoute
+  AuthenticatedAdminDriversRoute: typeof AuthenticatedAdminDriversRoute
+  AuthenticatedAdminEmployeesRoute: typeof AuthenticatedAdminEmployeesRoute
+  AuthenticatedAdminMessagesRoute: typeof AuthenticatedAdminMessagesRoute
+  AuthenticatedAdminMissionsRoute: typeof AuthenticatedAdminMissionsRoute
+  AuthenticatedAdminPlanningRoute: typeof AuthenticatedAdminPlanningRoute
+  AuthenticatedAdminRewardsRoute: typeof AuthenticatedAdminRewardsRoute
+  AuthenticatedAdminSettingsRoute: typeof AuthenticatedAdminSettingsRoute
+  AuthenticatedAdminSmsRoute: typeof AuthenticatedAdminSmsRoute
+  AuthenticatedAdminVehiclesRoute: typeof AuthenticatedAdminVehiclesRoute
+  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
+}
+
+const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
+  AuthenticatedAdminAccountRoute: AuthenticatedAdminAccountRoute,
+  AuthenticatedAdminDriversRoute: AuthenticatedAdminDriversRoute,
+  AuthenticatedAdminEmployeesRoute: AuthenticatedAdminEmployeesRoute,
+  AuthenticatedAdminMessagesRoute: AuthenticatedAdminMessagesRoute,
+  AuthenticatedAdminMissionsRoute: AuthenticatedAdminMissionsRoute,
+  AuthenticatedAdminPlanningRoute: AuthenticatedAdminPlanningRoute,
+  AuthenticatedAdminRewardsRoute: AuthenticatedAdminRewardsRoute,
+  AuthenticatedAdminSettingsRoute: AuthenticatedAdminSettingsRoute,
+  AuthenticatedAdminSmsRoute: AuthenticatedAdminSmsRoute,
+  AuthenticatedAdminVehiclesRoute: AuthenticatedAdminVehiclesRoute,
+  AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
+}
+
+const AuthenticatedAdminRouteWithChildren =
+  AuthenticatedAdminRoute._addFileChildren(AuthenticatedAdminRouteChildren)
+
+interface AuthenticatedDriverRouteChildren {
+  AuthenticatedDriverAccountRoute: typeof AuthenticatedDriverAccountRoute
+  AuthenticatedDriverMessagesRoute: typeof AuthenticatedDriverMessagesRoute
+  AuthenticatedDriverRewardsRoute: typeof AuthenticatedDriverRewardsRoute
+  AuthenticatedDriverIndexRoute: typeof AuthenticatedDriverIndexRoute
+}
+
+const AuthenticatedDriverRouteChildren: AuthenticatedDriverRouteChildren = {
+  AuthenticatedDriverAccountRoute: AuthenticatedDriverAccountRoute,
+  AuthenticatedDriverMessagesRoute: AuthenticatedDriverMessagesRoute,
+  AuthenticatedDriverRewardsRoute: AuthenticatedDriverRewardsRoute,
+  AuthenticatedDriverIndexRoute: AuthenticatedDriverIndexRoute,
+}
+
+const AuthenticatedDriverRouteWithChildren =
+  AuthenticatedDriverRoute._addFileChildren(AuthenticatedDriverRouteChildren)
+
+interface AuthenticatedEmployeeRouteChildren {
+  AuthenticatedEmployeeAccountRoute: typeof AuthenticatedEmployeeAccountRoute
+  AuthenticatedEmployeeMessagesRoute: typeof AuthenticatedEmployeeMessagesRoute
+  AuthenticatedEmployeeRewardsRoute: typeof AuthenticatedEmployeeRewardsRoute
+  AuthenticatedEmployeeIndexRoute: typeof AuthenticatedEmployeeIndexRoute
+}
+
+const AuthenticatedEmployeeRouteChildren: AuthenticatedEmployeeRouteChildren = {
+  AuthenticatedEmployeeAccountRoute: AuthenticatedEmployeeAccountRoute,
+  AuthenticatedEmployeeMessagesRoute: AuthenticatedEmployeeMessagesRoute,
+  AuthenticatedEmployeeRewardsRoute: AuthenticatedEmployeeRewardsRoute,
+  AuthenticatedEmployeeIndexRoute: AuthenticatedEmployeeIndexRoute,
+}
+
+const AuthenticatedEmployeeRouteWithChildren =
+  AuthenticatedEmployeeRoute._addFileChildren(
+    AuthenticatedEmployeeRouteChildren,
+  )
+
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
+  AuthenticatedDriverRoute: typeof AuthenticatedDriverRouteWithChildren
+  AuthenticatedEmployeeRoute: typeof AuthenticatedEmployeeRouteWithChildren
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
+  AuthenticatedDriverRoute: AuthenticatedDriverRouteWithChildren,
+  AuthenticatedEmployeeRoute: AuthenticatedEmployeeRouteWithChildren,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  LoginRoute: LoginRoute,
+  SetupRoute: SetupRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

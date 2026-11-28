@@ -1,0 +1,9 @@
+[
+ {"capability":"code","source":"zip","outcome":"migrate","status":"verified","next_action":null},
+ {"capability":"schema","source":"zip migrations 0000-0004","outcome":"migrate","status":"verified","next_action":null},
+ {"capability":"avatars storage","source":"private bucket","outcome":"migrate","status":"verified","next_action":null},
+ {"capability":"records","source":"old backend","outcome":"migrate","status":"pending","next_action":"user exports tables or skips"},
+ {"capability":"auth identities","source":"username accounts","outcome":"migrate","status":"pending","next_action":"user exports or recreates via /setup"},
+ {"capability":"sms provider","source":"not configured","outcome":"keep","status":"pending","next_action":"provider key"},
+ {"capability":"git sync","source":"user request","outcome":"connect","status":"pending","next_action":"user connects GitHub in Project settings"}
+]

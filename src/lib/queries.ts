@@ -1,0 +1,192 @@
+import { queryOptions } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import type { AppRole } from "@/lib/fa";
+import type { Database } from "@/integrations/supabase/types";
+
+export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
+export type Vehicle = Database["public"]["Tables"]["vehicles"]["Row"];
+export type DriverRow = Database["public"]["Tables"]["drivers"]["Row"];
+export type EmployeeRow = Database["public"]["Tables"]["employees"]["Row"];
+export type CompanySettings = Database["public"]["Tables"]["company_settings"]["Row"];
+
+export type Me = { id: string; profile: Profile; role: AppRole };
+
+const ROLE_PRIORITY: AppRole[] = ["admin", "driver", "employee"];
+
+export const meQuery = queryOptions({
+  queryKey: ["me"],
+  staleTime: 60_000,
+  queryFn: async (): Promise<Me | null> => {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return null;
+    const [{ data: profile }, { data: roles }] = await Promise.all([
+      supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
+      supabase.from("user_roles").select("role").eq("user_id", user.id),
+    ]);
+    if (!profile) return null;
+    const owned = new Set((roles ?? []).map((r) => r.role));
+    const role = ROLE_PRIORITY.find((r) => owned.has(r));
+    if (!role) return null;
+    return { id: user.id, profile, role };
+  },
+});
+
+export type DriverWithRefs = DriverRow & { profile: Profile; vehicle: Vehicle | null };
+export type EmployeeWithRefs = EmployeeRow & { profile: Profile };
+
+export const driversQuery = queryOptions({
+  queryKey: ["drivers"],
+  queryFn: async (): Promise<DriverWithRefs[]> => {
+    const { data, error } = await supabase
+      .from("drivers")
+      .select("*, profile:profiles!inner(*), vehicle:vehicles(*)")
+      .order("created_at", { ascending: true });
+    if (error) throw error;
+    return (data ?? []) as unknown as DriverWithRefs[];
+  },
+});
+
+export const employeesQuery = queryOptions({
+  queryKey: ["employees"],
+  queryFn: async (): Promise<EmployeeWithRefs[]> => {
+    const { data, error } = await supabase
+      .from("employees")
+      .select("*, profile:profiles!inner(*)")
+      .order("created_at", { ascending: true });
+    if (error) throw error;
+    return (data ?? []) as unknown as EmployeeWithRefs[];
+  },
+});
+
+export const vehiclesQuery = queryOptions({
+  queryKey: ["vehicles"],
+  queryFn: async (): Promise<Vehicle[]> => {
+    const { data, error } = await supabase.from("vehicles").select("*").order("created_at", { ascending: true });
+    if (error) throw error;
+    return data ?? [];
+  },
+});
+
+export const settingsQuery = queryOptions({
+  queryKey: ["company-settings"],
+  queryFn: async (): Promise<CompanySettings | null> => {
+    const { data, error } = await supabase.from("company_settings").select("*").eq("id", 1).maybeSingle();
+    if (error) throw error;
+    return data;
+  },
+});
+
+export const myDriverQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["my-driver", id],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("drivers").select("*, vehicle:vehicles(*)").eq("id", id).maybeSingle();
+      if (error) throw error;
+      return data as (DriverRow & { vehicle: Vehicle | null }) | null;
+    },
+  });
+
+export const myEmployeeQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["my-employee", id],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("employees").select("*").eq("id", id).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+
+export type Mission = Database["public"]["Tables"]["missions"]["Row"];
+export type MissionStop = Database["public"]["Tables"]["mission_stops"]["Row"];
+export type MissionWithStops = Mission & { stops: MissionStop[] };
+export type RewardRow = Database["public"]["Tables"]["rewards_penalties"]["Row"];
+export type MessageRow = Database["public"]["Tables"]["messages"]["Row"];
+export type SmsRow = Database["public"]["Tables"]["sms_outbox"]["Row"];
+
+function sortStops(rows: MissionWithStops[]): MissionWithStops[] {
+  return rows.map((m) => ({ ...m, stops: [...(m.stops ?? [])].sort((a, b) => a.seq - b.seq) }));
+}
+
+/** Missions on a day. RLS limits a driver to their own and an employee to the ones they ride in. */
+export const missionsByDateQuery = (date: string) =>
+  queryOptions({
+    queryKey: ["missions", date],
+    queryFn: async (): Promise<MissionWithStops[]> => {
+      const { data, error } = await supabase
+        .from("missions")
+        .select("*, stops:mission_stops(*)")
+        .eq("mission_date", date)
+        .order("departure_time", { ascending: true });
+      if (error) throw error;
+      return sortStops((data ?? []) as MissionWithStops[]);
+    },
+  });
+
+export const upcomingMissionsQuery = (from: string) =>
+  queryOptions({
+    queryKey: ["missions", "upcoming", from],
+    queryFn: async (): Promise<MissionWithStops[]> => {
+      const { data, error } = await supabase
+        .from("missions")
+        .select("*, stops:mission_stops(*)")
+        .gte("mission_date", from)
+        .order("mission_date", { ascending: true })
+        .order("departure_time", { ascending: true })
+        .limit(30);
+      if (error) throw error;
+      return sortStops((data ?? []) as MissionWithStops[]);
+    },
+  });
+
+/** Rewards of everyone plus (for non-admins) only their own penalties — enforced by RLS. */
+export const rewardsQuery = queryOptions({
+  queryKey: ["rewards"],
+  queryFn: async (): Promise<RewardRow[]> => {
+    const { data, error } = await supabase.from("rewards_penalties").select("*").order("occurred_on", { ascending: false }).order("created_at", { ascending: false }).limit(300);
+    if (error) throw error;
+    return data ?? [];
+  },
+});
+
+export const messagesQuery = queryOptions({
+  queryKey: ["messages"],
+  refetchInterval: 30_000,
+  queryFn: async (): Promise<MessageRow[]> => {
+    const { data, error } = await supabase.from("messages").select("*").order("created_at", { ascending: false }).limit(300);
+    if (error) throw error;
+    return data ?? [];
+  },
+});
+
+export const unreadMessagesQuery = queryOptions({
+  queryKey: ["messages", "unread-count"],
+  refetchInterval: 30_000,
+  queryFn: async (): Promise<number> => {
+    const { count, error } = await supabase.from("messages").select("id", { count: "exact", head: true }).is("read_at", null);
+    if (error) throw error;
+    return count ?? 0;
+  },
+});
+
+export const smsOutboxQuery = queryOptions({
+  queryKey: ["sms-outbox"],
+  queryFn: async (): Promise<SmsRow[]> => {
+    const { data, error } = await supabase.from("sms_outbox").select("*").order("created_at", { ascending: false }).limit(200);
+    if (error) throw error;
+    return data ?? [];
+  },
+});
+
+export type RideRestriction = Database["public"]["Tables"]["ride_restrictions"]["Row"];
+
+/** Co-travel restrictions (driver × passenger) used by smart assignment. Admin-only through RLS. */
+export const restrictionsQuery = queryOptions({
+  queryKey: ["ride-restrictions"],
+  queryFn: async (): Promise<RideRestriction[]> => {
+    const { data, error } = await supabase.from("ride_restrictions").select("*").order("created_at", { ascending: true });
+    if (error) throw error;
+    return data ?? [];
+  },
+});

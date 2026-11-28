@@ -1,0 +1,722 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.1"
+  }
+  public: {
+    Tables: {
+      company_settings: {
+        Row: {
+          afternoon_departure_time: string
+          company_phone: string | null
+          id: number
+          morning_arrival_time: string
+          sms_auto_send: boolean
+          sms_enabled: boolean
+          sms_notify_passengers: boolean
+          sms_provider: string | null
+          sms_sender: string | null
+          updated_at: string
+          workplace_address: string
+          workplace_lat: number
+          workplace_lng: number
+          workplace_name: string
+        }
+        Insert: {
+          afternoon_departure_time?: string
+          company_phone?: string | null
+          id?: number
+          morning_arrival_time?: string
+          sms_auto_send?: boolean
+          sms_enabled?: boolean
+          sms_notify_passengers?: boolean
+          sms_provider?: string | null
+          sms_sender?: string | null
+          updated_at?: string
+          workplace_address?: string
+          workplace_lat?: number
+          workplace_lng?: number
+          workplace_name?: string
+        }
+        Update: {
+          afternoon_departure_time?: string
+          company_phone?: string | null
+          id?: number
+          morning_arrival_time?: string
+          sms_auto_send?: boolean
+          sms_enabled?: boolean
+          sms_notify_passengers?: boolean
+          sms_provider?: string | null
+          sms_sender?: string | null
+          updated_at?: string
+          workplace_address?: string
+          workplace_lat?: number
+          workplace_lng?: number
+          workplace_name?: string
+        }
+        Relationships: []
+      }
+      drivers: {
+        Row: {
+          created_at: string
+          id: string
+          monthly_salary: number
+          start_address: string | null
+          start_lat: number | null
+          start_lng: number | null
+          vehicle_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id: string
+          monthly_salary?: number
+          start_address?: string | null
+          start_lat?: number | null
+          start_lng?: number | null
+          vehicle_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          monthly_salary?: number
+          start_address?: string | null
+          start_lat?: number | null
+          start_lng?: number | null
+          vehicle_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "drivers_id_fkey"
+            columns: ["id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "drivers_vehicle_id_fkey"
+            columns: ["vehicle_id"]
+            isOneToOne: false
+            referencedRelation: "vehicles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      employees: {
+        Row: {
+          created_at: string
+          department: string | null
+          gender: string | null
+          home_address: string | null
+          home_lat: number | null
+          home_lng: number | null
+          id: string
+          transport_preference: string
+        }
+        Insert: {
+          created_at?: string
+          department?: string | null
+          gender?: string | null
+          home_address?: string | null
+          home_lat?: number | null
+          home_lng?: number | null
+          id: string
+          transport_preference?: string
+        }
+        Update: {
+          created_at?: string
+          department?: string | null
+          gender?: string | null
+          home_address?: string | null
+          home_lat?: number | null
+          home_lng?: number | null
+          id?: string
+          transport_preference?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employees_id_fkey"
+            columns: ["id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      messages: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          read_at: string | null
+          replied_at: string | null
+          reply: string | null
+          sender_id: string
+          sender_name: string
+          sender_role: Database["public"]["Enums"]["app_role"]
+          subject: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          replied_at?: string | null
+          reply?: string | null
+          sender_id: string
+          sender_name?: string
+          sender_role?: Database["public"]["Enums"]["app_role"]
+          subject: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          replied_at?: string | null
+          reply?: string | null
+          sender_id?: string
+          sender_name?: string
+          sender_role?: Database["public"]["Enums"]["app_role"]
+          subject?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mission_stops: {
+        Row: {
+          address: string | null
+          employee_id: string | null
+          eta: string | null
+          id: string
+          lat: number | null
+          lng: number | null
+          mission_id: string
+          passenger_name: string
+          passenger_phone: string | null
+          seq: number
+        }
+        Insert: {
+          address?: string | null
+          employee_id?: string | null
+          eta?: string | null
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          mission_id: string
+          passenger_name: string
+          passenger_phone?: string | null
+          seq: number
+        }
+        Update: {
+          address?: string | null
+          employee_id?: string | null
+          eta?: string | null
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          mission_id?: string
+          passenger_name?: string
+          passenger_phone?: string | null
+          seq?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mission_stops_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mission_stops_mission_id_fkey"
+            columns: ["mission_id"]
+            isOneToOne: false
+            referencedRelation: "missions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      missions: {
+        Row: {
+          arrival_time: string | null
+          created_at: string
+          created_by: string | null
+          departure_time: string
+          destination_label: string
+          destination_lat: number | null
+          destination_lng: number | null
+          distance_km: number | null
+          driver_id: string
+          driver_name: string
+          driver_phone: string | null
+          duration_min: number | null
+          id: string
+          kind: string
+          mission_date: string
+          notes: string | null
+          origin_label: string
+          origin_lat: number | null
+          origin_lng: number | null
+          route_geometry: Json | null
+          sms_sent_at: string | null
+          status: string
+          vehicle_id: string | null
+          vehicle_label: string | null
+        }
+        Insert: {
+          arrival_time?: string | null
+          created_at?: string
+          created_by?: string | null
+          departure_time: string
+          destination_label: string
+          destination_lat?: number | null
+          destination_lng?: number | null
+          distance_km?: number | null
+          driver_id: string
+          driver_name?: string
+          driver_phone?: string | null
+          duration_min?: number | null
+          id?: string
+          kind?: string
+          mission_date?: string
+          notes?: string | null
+          origin_label: string
+          origin_lat?: number | null
+          origin_lng?: number | null
+          route_geometry?: Json | null
+          sms_sent_at?: string | null
+          status?: string
+          vehicle_id?: string | null
+          vehicle_label?: string | null
+        }
+        Update: {
+          arrival_time?: string | null
+          created_at?: string
+          created_by?: string | null
+          departure_time?: string
+          destination_label?: string
+          destination_lat?: number | null
+          destination_lng?: number | null
+          distance_km?: number | null
+          driver_id?: string
+          driver_name?: string
+          driver_phone?: string | null
+          duration_min?: number | null
+          id?: string
+          kind?: string
+          mission_date?: string
+          notes?: string | null
+          origin_label?: string
+          origin_lat?: number | null
+          origin_lng?: number | null
+          route_geometry?: Json | null
+          sms_sent_at?: string | null
+          status?: string
+          vehicle_id?: string | null
+          vehicle_label?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "missions_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "drivers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "missions_vehicle_id_fkey"
+            columns: ["vehicle_id"]
+            isOneToOne: false
+            referencedRelation: "vehicles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          full_name: string
+          id: string
+          is_active: boolean
+          personnel_id: string | null
+          phone: string | null
+          updated_at: string
+          username: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name: string
+          id: string
+          is_active?: boolean
+          personnel_id?: string | null
+          phone?: string | null
+          updated_at?: string
+          username: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string
+          id?: string
+          is_active?: boolean
+          personnel_id?: string | null
+          phone?: string | null
+          updated_at?: string
+          username?: string
+        }
+        Relationships: []
+      }
+      rewards_penalties: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: string
+          occurred_on: string
+          person_id: string
+          person_name: string
+          person_role: Database["public"]["Enums"]["app_role"]
+          reason: string
+        }
+        Insert: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind: string
+          occurred_on?: string
+          person_id: string
+          person_name?: string
+          person_role?: Database["public"]["Enums"]["app_role"]
+          reason: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          occurred_on?: string
+          person_id?: string
+          person_name?: string
+          person_role?: Database["public"]["Enums"]["app_role"]
+          reason?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rewards_penalties_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ride_restrictions: {
+        Row: {
+          created_at: string
+          driver_id: string
+          employee_id: string
+          id: string
+          note: string | null
+        }
+        Insert: {
+          created_at?: string
+          driver_id: string
+          employee_id: string
+          id?: string
+          note?: string | null
+        }
+        Update: {
+          created_at?: string
+          driver_id?: string
+          employee_id?: string
+          id?: string
+          note?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ride_restrictions_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "drivers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ride_restrictions_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sms_outbox: {
+        Row: {
+          body: string
+          created_at: string
+          error: string | null
+          id: string
+          mission_id: string | null
+          recipient_name: string | null
+          recipient_phone: string
+          sent_at: string | null
+          status: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          error?: string | null
+          id?: string
+          mission_id?: string | null
+          recipient_name?: string | null
+          recipient_phone: string
+          sent_at?: string | null
+          status?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          error?: string | null
+          id?: string
+          mission_id?: string | null
+          recipient_name?: string | null
+          recipient_phone?: string
+          sent_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sms_outbox_mission_id_fkey"
+            columns: ["mission_id"]
+            isOneToOne: false
+            referencedRelation: "missions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      vehicles: {
+        Row: {
+          capacity: number
+          color: string | null
+          created_at: string
+          id: string
+          is_active: boolean
+          model: string
+          notes: string | null
+          plate_number: string
+        }
+        Insert: {
+          capacity?: number
+          color?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          model: string
+          notes?: string | null
+          plate_number: string
+        }
+        Update: {
+          capacity?: number
+          color?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          model?: string
+          notes?: string | null
+          plate_number?: string
+        }
+        Relationships: []
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      admin_exists: { Args: never; Returns: boolean }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_mission_driver: {
+        Args: { _mission_id: string; _user_id: string }
+        Returns: boolean
+      }
+      is_mission_passenger: {
+        Args: { _mission_id: string; _user_id: string }
+        Returns: boolean
+      }
+    }
+    Enums: {
+      app_role: "admin" | "driver" | "employee"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      app_role: ["admin", "driver", "employee"],
+    },
+  },
+} as const

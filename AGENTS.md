@@ -28,3 +28,14 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+## Project rules
+- Accounts are username-only: auth calls use `usernameToEmail()` from `src/lib/fa.ts`; never ask users for an email. Why: admins assign credentials and public signup is disabled.
+- Creating, editing and deactivating drivers/employees goes through admin-checked server functions in `src/lib/users.functions.ts` (service-role client loaded inside the handler). Why: they also change auth accounts.
+- Roles live only in `public.user_roles`; role panels (`/admin`, `/driver`, `/employee`) redirect via `requireRole()` in `src/lib/guards.ts`, while RLS enforces data access. Why: UI guards are not security.
+- Profile photos are in the private `avatars` bucket; render them with `UserAvatar`/`useAvatarUrl` (signed links). Why: public buckets are blocked in this workspace.
+- All UI text is Persian, layout is RTL, dates use `formatJalali()` and numbers `toFaDigits()`/`formatNumber()`. Why: Persian-only product.
+- The public homepage is styled by `src/landing.css`, with every selector scoped under the `.bz` wrapper and loaded only from the index route head. Why: its hand-written CSS must not leak into the Tailwind-styled panels.
+- Smart assignment (`admin.planning.tsx`) saves and publishes the plan automatically right after solving; the save button only stores later manual edits. Why: the user asked that the system's arrangement be saved without an extra step.
+- Women get separate vehicles (`separateGroups` in `src/lib/vrp.ts`) by default when a shift's women riders reach `WOMEN_SEPARATE_THRESHOLD`; the admin can toggle it. Why: requested separate women's service when many women ride.
+- Company contact details (phone, fax, email, postal code, head-office address) live in the `CONTACT` constant in `src/routes/index.tsx`. Why: one place to update.
+- The founding year is written in the Persian calendar (۱۳۷۲), never 1993. Why: user preference.

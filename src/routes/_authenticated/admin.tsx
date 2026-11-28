@@ -1,0 +1,37 @@
+import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { Award, Bus, CalendarClock, LayoutDashboard, MessageSquareText, Route as RouteIcon, Send, Settings, UserCircle, Users, UsersRound } from "lucide-react";
+import { AppShell, type NavItem } from "@/components/app/AppShell";
+import { requireRole } from "@/lib/guards";
+import { meQuery, unreadMessagesQuery } from "@/lib/queries";
+
+export const Route = createFileRoute("/_authenticated/admin")({
+  beforeLoad: ({ context }) => requireRole(context.queryClient, "admin"),
+  component: AdminLayout,
+});
+
+const NAV: NavItem[] = [
+  { to: "/admin", label: "داشبورد", icon: LayoutDashboard, exact: true },
+  { to: "/admin/planning", label: "چینش هوشمند", icon: RouteIcon },
+  { to: "/admin/missions", label: "ماموریت‌ها", icon: CalendarClock },
+  { to: "/admin/drivers", label: "مدیریت رانندگان", icon: Users },
+  { to: "/admin/employees", label: "مدیریت کارکنان", icon: UsersRound },
+  { to: "/admin/vehicles", label: "خودروها", icon: Bus },
+  { to: "/admin/rewards", label: "پاداش و جریمه", icon: Award },
+  { to: "/admin/messages", label: "پیام‌ها", icon: MessageSquareText },
+  { to: "/admin/sms", label: "سامانهٔ پیامک", icon: Send },
+  { to: "/admin/settings", label: "تنظیمات شرکت", icon: Settings },
+  { to: "/admin/account", label: "حساب کاربری", icon: UserCircle },
+];
+
+function AdminLayout() {
+  const { data: me } = useSuspenseQuery(meQuery);
+  const { data: unread } = useQuery(unreadMessagesQuery);
+  if (!me) return null;
+  const nav = NAV.map((n) => (n.to === "/admin/messages" && unread ? { ...n, badge: unread } : n));
+  return (
+    <AppShell me={me} nav={nav}>
+      <Outlet />
+    </AppShell>
+  );
+}

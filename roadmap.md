@@ -1,0 +1,45 @@
+# Barsoo roadmap
+
+## Stage 1 (done)
+- [x] Design system, logo, favicon, Persian RTL
+- [x] Landing page
+- [x] Username login (3 roles), first-admin setup, remember me
+- [x] Admin: dashboard, drivers, employees, vehicles, settings (workplace = Golgohar Zamin, Bardsir)
+- [x] Driver & employee basic panels, change password
+
+## Stage 2 (done; signed-in pages not yet exercised in a browser)
+- [x] Login page: back-to-home button
+- [x] Dashboard: monthly salary total hidden until admin reveals it
+- [x] Map location picker, smart assignment (چینش) with road routing
+- [x] Removed non-working sort buttons on employees page
+- [x] Rewards (everyone) and penalties (person + admin)
+- [x] Messages to admin; green once read
+- [x] Missions + SMS outbox (real sending waits on the user's SMS provider key)
+- [x] Driver/employee panels show their published service
+- [x] Uploaded ZIP homepage design applied; new login ring, no contact arrow, vivid phone icon; app recolored to its teal theme
+
+## Stage 3
+- [ ] Login page: separate admin / driver / employee panels
+- [ ] Three sample accounts (one per panel), credentials reported in chat
+- [ ] Planning: driver–passenger co-travel restrictions (unlimited)
+- [ ] Explain how planning/routing works and how to verify it
+
+## Stage 4 (this request)
+- [x] Rebuilt project from uploaded ZIP on the new backend
+- [x] New Barsoo logo in header, drawer, footer, login and tab icon
+- [x] Hamburger menu on the homepage
+- [x] About section moved to the end; year shown as ۱۳۷۲
+- [x] Phone, fax, email, postal code and head-office address placed
+- [x] Smart assignment saved automatically after it runs
+- [x] Separate women's service (auto when many women, toggle for admin)
+- [x] Delete on drivers, employees, vehicles and other lists (already present)
+- [ ] Put the code on GitHub (user connects GitHub in Project settings → Git)
+- [ ] Old accounts and records (needs an export from the old project, or start fresh)
+
+## Waiting on user
+- [ ] SMS provider account/key for real sending
+
+## Later stages
+- [ ] Standby duty
+- [ ] Payroll & financial reports (PDF/Excel)
+- [ ] Reports & analytics
