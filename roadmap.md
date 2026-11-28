@@ -39,7 +39,11 @@
 ## Waiting on user
 - [ ] SMS provider account/key for real sending
 
+## Standby records and history
+- [ ] Standby-only records with a server-enforced 15-second cancellation window and immutable final history
+- [ ] Date-range search and bounded pagination for missions and standby
+- [ ] Tests and signed-in verification
+
 ## Later stages
-- [ ] Standby duty
 - [ ] Payroll & financial reports (PDF/Excel)
 - [ ] Reports & analytics

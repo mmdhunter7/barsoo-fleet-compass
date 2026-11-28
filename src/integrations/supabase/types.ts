@@ -514,6 +514,42 @@ export type Database = {
           },
         ]
       }
+      standby_records: {
+        Row: {
+          created_at: string
+          created_by: string
+          driver_id: string
+          driver_name: string
+          duty_date: string
+          finalizes_at: string
+          id: string
+          notes: string | null
+          vehicle_label: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          driver_id: string
+          driver_name: string
+          duty_date: string
+          finalizes_at?: string
+          id?: string
+          notes?: string | null
+          vehicle_label?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          driver_id?: string
+          driver_name?: string
+          duty_date?: string
+          finalizes_at?: string
+          id?: string
+          notes?: string | null
+          vehicle_label?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
