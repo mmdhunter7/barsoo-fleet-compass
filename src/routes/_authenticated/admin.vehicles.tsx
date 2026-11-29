@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
-import { Bus, Loader2, Pencil, Plus, Save, Trash2 } from "lucide-react";
+import { BadgeCheck, Bus, Loader2, Pencil, Plus, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { EmptyState, PageHeader } from "@/components/app/AppShell";
 import { StatusBadge } from "@/components/app/ActiveToggle";
+import { LicensePlate, LicensePlateInput } from "@/components/app/LicensePlate";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
@@ -54,11 +55,11 @@ function VehiclesPage() {
                 <h3 className="min-w-0 flex-1 truncate text-sm font-bold">{v.model}</h3>
                 <StatusBadge active={v.is_active} />
               </div>
-              <div className="mt-3 inline-block rounded-md border border-foreground/60 px-2 py-0.5 font-mono text-xs font-bold tracking-wider">{toFaDigits(v.plate_number)}</div>
+               <div className="mt-4"><LicensePlate value={v.plate_number} /></div>
+               {driverOf(v.id) ? <div className="driver-stamp mt-3"><BadgeCheck className="h-5 w-5 shrink-0 text-primary" /><div className="min-w-0"><div className="text-[10px] text-muted-foreground">تخصیص‌یافته به</div><strong className="block break-words text-sm">{driverOf(v.id)}</strong></div></div> : <div className="mt-3 rounded-md border border-dashed p-3 text-center text-xs text-muted-foreground">بدون راننده</div>}
               <dl className="mt-3 space-y-1 text-xs text-muted-foreground">
                 <div>ظرفیت: <b className="text-foreground">{toFaDigits(v.capacity)} نفر</b></div>
                 {v.color ? <div>رنگ: <b className="text-foreground">{v.color}</b></div> : null}
-                <div>راننده: <b className="text-foreground">{driverOf(v.id) ?? "تخصیص نیافته"}</b></div>
               </dl>
               <div className="mt-3 flex items-center gap-2 border-t pt-3">
                 <Button variant="soft" size="sm" className="flex-1" onClick={() => { setEditing(v); setOpen(true); }}><Pencil /> ویرایش</Button>
@@ -117,7 +118,7 @@ function VehicleDialog({ open, onOpenChange, vehicle }: { open: boolean; onOpenC
         <DialogHeader className="text-right sm:text-right"><DialogTitle>{vehicle ? "ویرایش خودرو" : "افزودن خودرو"}</DialogTitle></DialogHeader>
         <form onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2"><Label>مدل خودرو *</Label><Input value={f.model} onChange={(e) => setF({ ...f, model: e.target.value })} placeholder="ون هایس" required /></div>
-          <div className="space-y-2"><Label>شماره پلاک *</Label><Input value={f.plate} onChange={(e) => setF({ ...f, plate: e.target.value })} placeholder="۴۵ ع ۳۲۱ ایران ۶۵" required /></div>
+           <div className="space-y-2 sm:col-span-2"><Label>شماره پلاک *</Label><LicensePlateInput value={f.plate} onChange={(plate) => setF({ ...f, plate })} /></div>
           <div className="space-y-2"><Label>ظرفیت مسافر *</Label><Input inputMode="numeric" dir="ltr" className="text-left" value={f.capacity} onChange={(e) => setF({ ...f, capacity: e.target.value })} required /></div>
           <div className="space-y-2"><Label>رنگ</Label><Input value={f.color} onChange={(e) => setF({ ...f, color: e.target.value })} /></div>
           <div className="space-y-2 sm:col-span-2"><Label>یادداشت</Label><Input value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></div>

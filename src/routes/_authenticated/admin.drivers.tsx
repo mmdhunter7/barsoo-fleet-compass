@@ -5,6 +5,7 @@ import { Pencil, Plus, Search, Users } from "lucide-react";
 import { EmptyState, PageHeader } from "@/components/app/AppShell";
 import { PersonDialog } from "@/components/app/PersonDialog";
 import { UserAvatar } from "@/components/app/UserAvatar";
+import { LicensePlate } from "@/components/app/LicensePlate";
 import { ActiveToggle, StatusBadge } from "@/components/app/ActiveToggle";
 import { DeletePersonButton } from "@/components/app/ConfirmDelete";
 import { Button } from "@/components/ui/button";
@@ -66,9 +67,9 @@ function DriversPage() {
                   <Info k="کد پرسنلی" v={toFaDigits(d.profile.personnel_id) || "—"} />
                   <Info k="تلفن" v={toFaDigits(d.profile.phone) || "—"} />
                   <Info k="خودرو" v={d.vehicle ? `${d.vehicle.model} · ${toFaDigits(d.vehicle.capacity)} نفر` : "تخصیص نیافته"} />
-                  <Info k="پلاک" v={toFaDigits(d.vehicle?.plate_number) || "—"} />
                   <Info k="حقوق ثابت" v={formatToman(d.monthly_salary)} wide />
                 </dl>
+                 {d.vehicle ? <div className="mt-3"><LicensePlate value={d.vehicle.plate_number} /></div> : null}
                 <div className="mt-3 flex items-center gap-2 border-t pt-3">
                   <ActiveToggle id={d.id} active={d.profile.is_active} queryKey="drivers" />
                   <span className="flex-1 text-xs text-muted-foreground">{d.profile.is_active ? "فعال" : "غیرفعال"}</span>

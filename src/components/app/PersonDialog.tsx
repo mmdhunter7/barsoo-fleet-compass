@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { UserAvatar } from "@/components/app/UserAvatar";
+import { LicensePlate } from "@/components/app/LicensePlate";
 import { LocationPicker } from "@/components/map/LocationPicker";
 import { useQuery } from "@tanstack/react-query";
 import { settingsQuery } from "@/lib/queries";
@@ -235,6 +236,7 @@ export function PersonDialog(props: {
                     ))}
                   </SelectContent>
                 </Select>
+                {vehicles.find((v) => v.id === form.vehicleId) ? <LicensePlate value={vehicles.find((v) => v.id === form.vehicleId)?.plate_number ?? ""} /> : null}
               </F>
               <F label="حقوق ثابت ماهانه (تومان)"><Input dir="ltr" className="text-left" inputMode="numeric" value={form.monthlySalary} onChange={(e) => set("monthlySalary", e.target.value)} /></F>
               <F label="محل شروع حرکت" wide><Textarea rows={2} value={form.startAddress} onChange={(e) => set("startAddress", e.target.value)} /></F>

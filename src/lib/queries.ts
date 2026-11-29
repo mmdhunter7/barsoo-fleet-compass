@@ -195,10 +195,11 @@ export const restrictionsQuery = queryOptions({
 export type StandbyRecord = Database["public"]["Tables"]["standby_records"]["Row"];
 
 export const missionHistoryQuery = (filter: HistoryFilter) => queryOptions({
-  queryKey: ["missions", "history", filter],
+  queryKey: ["missions", "history", "mission-only", filter],
   queryFn: async () => {
     const f = historyFilterSchema.parse(filter);
     let q = supabase.from("missions").select("*, stops:mission_stops(*)")
+      .eq("kind", "mission")
       .gte("mission_date", f.from).lte("mission_date", f.to)
       .order("mission_date", { ascending: false }).order("id", { ascending: false }).limit(HISTORY_PAGE_SIZE + 1);
     if (f.cursor) q = q.or(`mission_date.lt.${f.cursor.date},and(mission_date.eq.${f.cursor.date},id.lt.${f.cursor.id})`);

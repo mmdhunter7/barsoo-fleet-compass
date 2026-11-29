@@ -41,4 +41,6 @@ use the editor.
 - The founding year is written in the Persian calendar (۱۳۷۲), never 1993. Why: user preference.
 - Standby history uses a separate snapshot table with database-timed finalization and an immutable trigger; it is never joined into operational queries. Why: retention and cancellation must survive navigation without affecting transport.
 - Admin history reads use indexed date/id keyset pagination with bounded batches. Why: old records remain reachable without loading the whole archive.
+- Mission history filters its kind in the database before pagination; shared service queries remain unchanged. Why: dedicated mission pages must exclude service plans without hiding them from planning or passengers.
+- Plate entry and rendering share LicensePlate components and a string parser, preserving the existing plate_number storage format. Why: editable segments and driver/vehicle views must stay consistent without changing existing records.
 - Standby has its own protected admin route and sidebar entry, reusing the standby form/history components. Why: the hamburger menu must directly open standby without changing its existing storage rules.

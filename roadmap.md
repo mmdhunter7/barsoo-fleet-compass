@@ -45,6 +45,9 @@
 - [x] Tests and signed-in verification (temporary test admin; submission/cancel/reload, 21-row archive pagination, locked UI, desktop/mobile)
 
 ## Later stages
+- [ ] Keep service arrangements out of mission history
+- [ ] Iranian plate entry/display and prominent assigned-driver stamp
+- [ ] Recreate missing drivers from the user's earlier six-name list
 - [x] Remove standby tabs and registration from missions; keep only the dedicated standby page
 - [x] Fix switch thumb motion for RTL (on moves left)
 - [x] Add the 10 supplied engineers and 6 drivers through existing account creation (verified after reload; unknown details left blank, random passwords for admin to reset)

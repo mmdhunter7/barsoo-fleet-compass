@@ -20,7 +20,7 @@ import { iranToday } from "@/lib/time";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/admin/missions")({
-  head: () => ({ meta: [{ title: "سوابق ماموریت‌ها | برسو" }, { name: "description", content: "ثبت ماموریت‌ها و جست‌وجوی تاریخی سرویس‌های رانندگان برسو." }, { property: "og:title", content: "سوابق ماموریت‌ها | برسو" }, { property: "og:description", content: "سوابق ماموریت‌ها و سرویس‌های برسو به تفکیک تاریخ." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "سوابق ماموریت‌ها | برسو" }, { name: "description", content: "ثبت ماموریت‌های مستقل رانندگان برسو و جست‌وجوی سوابق به تفکیک تاریخ." }, { property: "og:title", content: "سوابق ماموریت‌ها | برسو" }, { property: "og:description", content: "سوابق ماموریت‌های مستقل برسو به تفکیک تاریخ." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   loader: ({ context }) =>
     Promise.all([context.queryClient.ensureQueryData(driversQuery), context.queryClient.ensureQueryData(employeesQuery), context.queryClient.ensureQueryData(settingsQuery)]),
   component: MissionsPage,
@@ -104,7 +104,7 @@ function MissionsPage() {
           <div className="flex gap-2"><Button variant="outline" disabled={!cursors.length} onClick={() => setCursors((c) => c.slice(0, -1))}>صفحهٔ قبل</Button><Button variant="outline" disabled={!missions.data.next} onClick={() => { const next = missions.data?.next; if (next) setCursors((c) => [...c, next]); }}>صفحهٔ بعد</Button></div>
         </div>
       ) : (
-        <EmptyState icon={CalendarClock} title="برای این روز برنامه‌ای ثبت نشده" text="از «چینش هوشمند» سرویس صبح و عصر را بسازید یا یک ماموریت جداگانه ثبت کنید." action={<Button variant="hero" onClick={() => setOpen(true)}><Plus /> ثبت ماموریت</Button>} />
+        <EmptyState icon={CalendarClock} title="در این بازه ماموریتی ثبت نشده" text="" action={<Button variant="hero" onClick={() => setOpen(true)}><Plus /> ثبت ماموریت</Button>} />
       )}
       <NewMissionDialog open={open} onOpenChange={setOpen} defaultDate={date} onSaved={async (d) => { selectDay(d); await refresh(); }} />
     </div>
