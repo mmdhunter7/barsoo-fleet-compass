@@ -15,6 +15,13 @@
       "when": 1795852542412,
       "tag": "0001_standby_immutable_history",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796457917095,
+      "tag": "0002_editable_admin_standby_driver_history",
+      "breakpoints": true
     }
   ]
 }

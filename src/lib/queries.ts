@@ -201,8 +201,10 @@ export const missionHistoryQuery = (filter: HistoryFilter) => queryOptions({
     let q = supabase.from("missions").select("*, stops:mission_stops(*)")
       .eq("kind", "mission")
       .gte("mission_date", f.from).lte("mission_date", f.to)
-      .order("mission_date", { ascending: false }).order("id", { ascending: false }).limit(HISTORY_PAGE_SIZE + 1);
+      .order("mission_date", { ascending: false }).order("id", { ascending: false });
+    if (f.driverId) q = q.eq("driver_id", f.driverId);
     if (f.cursor) q = q.or(`mission_date.lt.${f.cursor.date},and(mission_date.eq.${f.cursor.date},id.lt.${f.cursor.id})`);
+    q = q.limit(HISTORY_PAGE_SIZE + 1);
     const { data, error } = await q;
     if (error) throw error;
     return historyPage(sortStops((data ?? []) as MissionWithStops[]), (r) => r.mission_date);
@@ -215,8 +217,10 @@ export const standbyHistoryQuery = (filter: HistoryFilter) => queryOptions({
     const f = historyFilterSchema.parse(filter);
     let q = supabase.from("standby_records").select("*")
       .gte("duty_date", f.from).lte("duty_date", f.to)
-      .order("duty_date", { ascending: false }).order("id", { ascending: false }).limit(HISTORY_PAGE_SIZE + 1);
+      .order("duty_date", { ascending: false }).order("id", { ascending: false });
+    if (f.driverId) q = q.eq("driver_id", f.driverId);
     if (f.cursor) q = q.or(`duty_date.lt.${f.cursor.date},and(duty_date.eq.${f.cursor.date},id.lt.${f.cursor.id})`);
+    q = q.limit(HISTORY_PAGE_SIZE + 1);
     const { data, error } = await q;
     if (error) throw error;
     return historyPage(data ?? [], (r) => r.duty_date);

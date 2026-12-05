@@ -39,8 +39,10 @@ use the editor.
 - Women get separate vehicles (`separateGroups` in `src/lib/vrp.ts`) by default when a shift's women riders reach `WOMEN_SEPARATE_THRESHOLD`; the admin can toggle it. Why: requested separate women's service when many women ride.
 - Company contact details (phone, fax, email, postal code, head-office address) live in the `CONTACT` constant in `src/routes/index.tsx`. Why: one place to update.
 - The founding year is written in the Persian calendar (۱۳۷۲), never 1993. Why: user preference.
-- Standby history uses a separate snapshot table with database-timed finalization and an immutable trigger; it is never joined into operational queries. Why: retention and cancellation must survive navigation without affecting transport.
+- Standby uses an isolated snapshot table with admin-only update/delete policies and authenticated server functions; audit creation fields remain preserved. Why: administrators manage historical records without affecting operational transport.
 - Admin history reads use indexed date/id keyset pagination with bounded batches. Why: old records remain reachable without loading the whole archive.
 - Mission history filters its kind in the database before pagination; shared service queries remain unchanged. Why: dedicated mission pages must exclude service plans without hiding them from planning or passengers.
 - Plate entry and rendering share LicensePlate components and a string parser, preserving the existing plate_number storage format. Why: editable segments and driver/vehicle views must stay consistent without changing existing records.
 - Standby has its own protected admin route and sidebar entry, reusing the standby form/history components. Why: the hamburger menu must directly open standby without changing its existing storage rules.
+
+- History folders filter driver IDs in the database before keyset pagination; use the shared JalaliDatePicker for all editable calendar dates. Why: each driver archive remains complete and the Persian calendar stores compatible ISO dates.

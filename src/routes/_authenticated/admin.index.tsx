@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowLeft, Award, Bus, CalendarClock, Eye, EyeOff, Factory, MapPinOff, MessageSquareText, Route as RouteIcon, Send, Settings, Users, UsersRound, Wallet } from "lucide-react";
+import { ArrowLeft, Award, Bus, CalendarClock, ClipboardList, Eye, EyeOff, Factory, MapPinOff, MessageSquareText, Route as RouteIcon, Send, Settings, Users, UsersRound, Wallet } from "lucide-react";
 import { PageHeader, StatCard } from "@/components/app/AppShell";
 import { driversQuery, employeesQuery, meQuery, settingsQuery, vehiclesQuery } from "@/lib/queries";
 import { formatTime, formatToman, toFaDigits, TRANSPORT_PREF_LABEL } from "@/lib/fa";
@@ -21,6 +21,7 @@ export const Route = createFileRoute("/_authenticated/admin/")({
 const QUICK = [
   { to: "/admin/planning", label: "چینش هوشمند", icon: RouteIcon },
   { to: "/admin/missions", label: "ماموریت‌ها", icon: CalendarClock },
+  { to: "/admin/standby", label: "در اختیار", icon: ClipboardList },
   { to: "/admin/drivers", label: "رانندگان", icon: Users },
   { to: "/admin/employees", label: "کارکنان", icon: UsersRound },
   { to: "/admin/vehicles", label: "خودروها", icon: Bus },
@@ -89,7 +90,7 @@ function AdminDashboard() {
 
       <section className="mt-6">
         <h2 className="mb-3 text-sm font-bold">دسترسی سریع</h2>
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-9">
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 xl:grid-cols-10">
           {QUICK.map((q) => (
             <Link key={q.to} to={q.to} className="flex flex-col items-center gap-2 rounded-xl border bg-card px-2 py-3 text-center text-xs font-bold shadow-soft transition hover:border-primary hover:text-primary">
               <q.icon className="h-4 w-4 text-primary" />

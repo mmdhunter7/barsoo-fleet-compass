@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const state = vi.hoisted(() => ({ rows: [] as Array<{ id: string; kind: string; mission_date: string; stops: [] }> }));
+const state = vi.hoisted(() => ({ rows: [] as Array<{ id: string; kind: string; mission_date: string; driver_id?: string; duty_date?: string; stops: [] }> }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: { from: () => {
     let rows = [...state.rows];
@@ -17,12 +17,26 @@ vi.mock("@/integrations/supabase/client", () => ({
   } },
 }));
 import { QueryClient } from "@tanstack/react-query";
-import { missionHistoryQuery, missionsByDateQuery } from "./queries";
+import { missionHistoryQuery, missionsByDateQuery, standbyHistoryQuery } from "./queries";
 
 beforeEach(() => {
   state.rows = ["morning", "afternoon", "mission"].map((kind, index) => ({ id: String(index), kind, mission_date: "2026-11-29", stops: [] }));
 });
 describe("mission and service separation", () => {
+  it("filters a driver's missions before pagination", async () => {
+    const driverId = "11111111-1111-4111-8111-111111111111";
+    state.rows = Array.from({ length: 25 }, (_, i) => ({ id: String(i), kind: "mission", mission_date: "2026-11-29", driver_id: "22222222-2222-4222-8222-222222222222", stops: [] }));
+    state.rows.push({ id: "own", kind: "mission", mission_date: "2026-11-29", driver_id: driverId, stops: [] });
+    const result = await new QueryClient().fetchQuery(missionHistoryQuery({ from: "2026-11-29", to: "2026-11-29", driverId }));
+    expect(result.rows.map((r) => r.id)).toEqual(["own"]);
+  });
+  it("filters a driver's standby history before pagination", async () => {
+    const driverId = "11111111-1111-4111-8111-111111111111";
+    state.rows = Array.from({ length: 25 }, (_, i) => ({ id: String(i), kind: "", mission_date: "2026-11-29", duty_date: "2026-11-29", driver_id: "22222222-2222-4222-8222-222222222222", stops: [] }));
+    state.rows.push({ id: "own", kind: "", mission_date: "2026-11-29", duty_date: "2026-11-29", driver_id: driverId, stops: [] });
+    const result = await new QueryClient().fetchQuery(standbyHistoryQuery({ from: "2026-11-29", to: "2026-11-29", driverId }));
+    expect(result.rows.map((r) => r.id)).toEqual(["own"]);
+  });
   it("excludes both morning and afternoon services from mission history", async () => {
     const client = new QueryClient();
     const result = await client.fetchQuery(missionHistoryQuery({ from: "2026-11-29", to: "2026-11-29" }));

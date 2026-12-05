@@ -19,12 +19,30 @@ export const submitStandby = createServerFn({ method: "POST" })
     return row;
   });
 
-export const cancelStandby = createServerFn({ method: "POST" })
+export const deleteStandby = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
     const { data: removed, error } = await context.supabase.from("standby_records").delete().eq("id", data.id).select("id");
-    if (error || !removed?.length) throw new Error("مهلت لغو تمام شده است؛ سابقه قابل تغییر نیست");
+    if (error || !removed?.length) throw new Error("حذف سابقه انجام نشد");
     return { ok: true };
+  });
+
+export const updateStandby = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ id: z.string().uuid(), driverId: z.string().uuid(), date: z.iso.date(), notes: z.string().trim().max(500) }).parse(input))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const { data: existing, error: readError } = await context.supabase.from("standby_records").select("driver_id").eq("id", data.id).single();
+    if (readError || !existing) throw new Error("سابقه یافت نشد");
+    let changes: { duty_date: string; notes: string | null; driver_id?: string; driver_name?: string; vehicle_label?: string | null } = { duty_date: data.date, notes: data.notes || null };
+    if (existing.driver_id !== data.driverId) {
+      const { data: driver, error } = await context.supabase.from("drivers").select("id, profile:profiles!inner(full_name,is_active), vehicle:vehicles(model,plate_number)").eq("id", data.driverId).single();
+      if (error || !driver?.profile.is_active) throw new Error("رانندهٔ فعال یافت نشد");
+      changes = { ...changes, driver_id: driver.id, driver_name: driver.profile.full_name, vehicle_label: driver.vehicle ? `${driver.vehicle.model} — ${driver.vehicle.plate_number}` : null };
+    }
+    const { data: row, error } = await context.supabase.from("standby_records").update(changes).eq("id", data.id).select("*").single();
+    if (error) throw new Error(error.message);
+    return row;
   });

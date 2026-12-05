@@ -31,6 +31,7 @@ export type Database = {
           workplace_lng: number
           workplace_name: string
         }
+        ComputedFields: never
         Insert: {
           afternoon_departure_time?: string
           company_phone?: string | null
@@ -75,6 +76,7 @@ export type Database = {
           start_lng: number | null
           vehicle_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id: string
@@ -121,6 +123,7 @@ export type Database = {
           id: string
           transport_preference: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           department?: string | null
@@ -164,6 +167,7 @@ export type Database = {
           sender_role: Database["public"]["Enums"]["app_role"]
           subject: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -211,6 +215,7 @@ export type Database = {
           passenger_phone: string | null
           seq: number
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           employee_id?: string | null
@@ -279,6 +284,7 @@ export type Database = {
           vehicle_id: string | null
           vehicle_label: string | null
         }
+        ComputedFields: never
         Insert: {
           arrival_time?: string | null
           created_at?: string
@@ -360,6 +366,7 @@ export type Database = {
           updated_at: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -397,6 +404,7 @@ export type Database = {
           person_role: Database["public"]["Enums"]["app_role"]
           reason: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           created_at?: string
@@ -439,6 +447,7 @@ export type Database = {
           id: string
           note: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           driver_id: string
@@ -482,6 +491,7 @@ export type Database = {
           sent_at: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -526,6 +536,7 @@ export type Database = {
           notes: string | null
           vehicle_label: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -556,6 +567,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -579,6 +591,7 @@ export type Database = {
           notes: string | null
           plate_number: string
         }
+        ComputedFields: never
         Insert: {
           capacity?: number
           color?: string | null
@@ -606,7 +619,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      admin_exists: { Args: never; Returns: boolean }
+      admin_exists: { Args: Record<PropertyKey, never>; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

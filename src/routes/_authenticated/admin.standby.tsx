@@ -6,11 +6,12 @@ import { PageHeader } from "@/components/app/AppShell";
 import { StandbyForm, StandbyHistory } from "@/components/missions/StandbyHistory";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { JalaliDatePicker } from "@/components/app/JalaliDatePicker";
+import { DriverFolders } from "@/components/app/DriverFolders";
 import { Label } from "@/components/ui/label";
 import { driversQuery } from "@/lib/queries";
 import { iranToday } from "@/lib/time";
-import { formatJalali } from "@/lib/fa";
+
 
 export const Route = createFileRoute("/_authenticated/admin/standby")({
   head: () => ({ meta: [
@@ -31,14 +32,16 @@ function StandbyPage() {
   const [from, setFrom] = useState(iranToday());
   const [to, setTo] = useState(iranToday());
   const [open, setOpen] = useState(false);
+  const [driverId, setDriverId] = useState<string | null>(null);
   const [cursors, setCursors] = useState<Array<{ date: string; id: string }>>([]);
   return <div>
     <PageHeader title="در اختیار" actions={<Button variant="hero" onClick={() => setOpen(true)}><Plus /> ثبت در اختیار</Button>} />
+    <DriverFolders drivers={drivers} selected={driverId} onSelect={(id) => { setDriverId(id); setCursors([]); }} />
     <div className="mb-6 grid gap-4 sm:grid-cols-2">
-      <div className="space-y-2"><Label htmlFor="standby-from">از تاریخ</Label><Input id="standby-from" type="date" dir="ltr" value={from} onChange={(e) => { setFrom(e.target.value); setCursors([]); }} /><p className="text-xs text-muted-foreground">{from ? formatJalali(`${from}T12:00:00Z`) : ""}</p></div>
-      <div className="space-y-2"><Label htmlFor="standby-to">تا تاریخ</Label><Input id="standby-to" type="date" dir="ltr" value={to} onChange={(e) => { setTo(e.target.value); setCursors([]); }} /><p className="text-xs text-muted-foreground">{to ? formatJalali(`${to}T12:00:00Z`) : ""}</p></div>
+      <div className="space-y-2"><Label htmlFor="standby-from">از تاریخ</Label><JalaliDatePicker id="standby-from" value={from} onChange={(value) => { setFrom(value); setCursors([]); }} /></div>
+      <div className="space-y-2"><Label htmlFor="standby-to">تا تاریخ</Label><JalaliDatePicker id="standby-to" value={to} onChange={(value) => { setTo(value); setCursors([]); }} /></div>
     </div>
-    {!from || !to || from > to ? <p role="alert" className="text-destructive">بازهٔ تاریخ معتبر انتخاب کنید.</p> : <StandbyHistory filter={{ from, to, cursor: cursors.at(-1) ?? null }} previous={cursors.length ? () => setCursors((all) => all.slice(0, -1)) : null} next={(cursor) => setCursors((all) => [...all, cursor])} />}
-    <Dialog open={open} onOpenChange={setOpen}><DialogContent dir="rtl"><DialogHeader className="text-right sm:text-right"><DialogTitle>ثبت در اختیار راننده</DialogTitle><DialogDescription>سابقهٔ در اختیار</DialogDescription></DialogHeader><StandbyForm key={open ? "open" : "closed"} drivers={drivers} defaultDate={from || iranToday()} onSaved={async (date) => { setFrom(date); setTo(date); setCursors([]); setOpen(false); await client.invalidateQueries({ queryKey: ["standby-history"] }); }} /></DialogContent></Dialog>
+    {!from || !to || from > to ? <p role="alert" className="text-destructive">بازهٔ تاریخ معتبر انتخاب کنید.</p> : <StandbyHistory drivers={drivers} filter={{ from, to, driverId, cursor: cursors.at(-1) ?? null }} previous={cursors.length ? () => setCursors((all) => all.slice(0, -1)) : null} next={(cursor) => setCursors((all) => [...all, cursor])} />}
+    <Dialog open={open} onOpenChange={setOpen}><DialogContent dir="rtl"><DialogHeader className="text-right sm:text-right"><DialogTitle>ثبت در اختیار راننده</DialogTitle><DialogDescription>سابقهٔ در اختیار</DialogDescription></DialogHeader><StandbyForm key={open ? "open" : "closed"} drivers={drivers} defaultDriverId={driverId ?? ""} defaultDate={from || iranToday()} onSaved={async (date) => { setFrom(date); setTo(date); setCursors([]); setOpen(false); await client.invalidateQueries({ queryKey: ["standby-history"] }); }} /></DialogContent></Dialog>
   </div>;
 }

@@ -10,6 +10,8 @@ import { MissionCard } from "@/components/missions/MissionView";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { JalaliDatePicker } from "@/components/app/JalaliDatePicker";
+import { DriverFolders } from "@/components/app/DriverFolders";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { driversQuery, employeesQuery, missionHistoryQuery, settingsQuery } from "@/lib/queries";
@@ -34,6 +36,8 @@ function dayLabel(d: string, i: number) {
 
 function MissionsPage() {
   const queryClient = useQueryClient();
+  const { data: drivers } = useSuspenseQuery(driversQuery);
+  const [driverId, setDriverId] = useState<string | null>(null);
   const smsFn = useServerFn(sendMissionSms);
   const days = useMemo(() => Array.from({ length: 7 }, (_, i) => iranToday(i)), []);
   const [date, setDate] = useState(iranToday());
@@ -41,7 +45,7 @@ function MissionsPage() {
   const [cursors, setCursors] = useState<Array<{ date: string; id: string }>>([]);
   const [open, setOpen] = useState(false);
   const [smsBusy, setSmsBusy] = useState<string | null>(null);
-  const filter = { from: date, to: toDate, cursor: cursors.at(-1) ?? null };
+  const filter = { from: date, to: toDate, driverId, cursor: cursors.at(-1) ?? null };
   const missions = useQuery({ ...missionHistoryQuery(filter), enabled: Boolean(date && toDate && date <= toDate) });
   const refresh = () => Promise.all([queryClient.invalidateQueries({ queryKey: ["missions"] }), queryClient.invalidateQueries({ queryKey: ["sms-outbox"] })]);
   function selectDay(day: string) { setDate(day); setToDate(day); setCursors([]); }
@@ -72,9 +76,10 @@ function MissionsPage() {
         title="ماموریت‌ها"
         actions={<Button variant="hero" size="lg" onClick={() => setOpen(true)}><Plus /> ثبت جدید</Button>}
       />
+      <DriverFolders drivers={drivers} selected={driverId} onSelect={(id) => { setDriverId(id); setCursors([]); }} />
       <div className="mb-4 grid gap-3 sm:grid-cols-2">
-        <div className="space-y-1"><Label htmlFor="history-from">از تاریخ</Label><Input id="history-from" type="date" dir="ltr" value={date} onChange={(e) => { setDate(e.target.value); setCursors([]); }} /><p className="text-xs text-muted-foreground">{date ? formatJalali(`${date}T12:00:00Z`) : ""}</p></div>
-        <div className="space-y-1"><Label htmlFor="history-to">تا تاریخ</Label><Input id="history-to" type="date" dir="ltr" value={toDate} onChange={(e) => { setToDate(e.target.value); setCursors([]); }} /><p className="text-xs text-muted-foreground">{toDate ? formatJalali(`${toDate}T12:00:00Z`) : ""}</p></div>
+        <div className="space-y-1"><Label htmlFor="history-from">از تاریخ</Label><JalaliDatePicker id="history-from" value={date} onChange={(value) => { setDate(value); setCursors([]); }} /></div>
+        <div className="space-y-1"><Label htmlFor="history-to">تا تاریخ</Label><JalaliDatePicker id="history-to" value={toDate} onChange={(value) => { setToDate(value); setCursors([]); }} /></div>
       </div>
       <div className="mb-6 flex gap-2 overflow-x-auto pb-1">
         {days.map((d, i) => (
@@ -211,7 +216,7 @@ function NewMissionDialog({ open, onOpenChange, defaultDate, onSaved }: { open: 
             </div>
             <div className="space-y-2">
               <Label htmlFor="ms-date">روز</Label>
-              <Input id="ms-date" type="date" dir="ltr" value={date} onChange={(e) => setDate(e.target.value)} required />
+              <JalaliDatePicker id="ms-date" value={date} onChange={setDate} required />
             </div>
             <div className="space-y-2"><Label htmlFor="ms-time">ساعت حرکت</Label><Input id="ms-time" type="time" dir="ltr" value={time} onChange={(e) => setTime(e.target.value)} className="h-11 rounded-xl" required /></div>
           </div>

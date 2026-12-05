@@ -40,7 +40,7 @@
 - [ ] SMS provider account/key for real sending
 
 ## Standby records and history
-- [x] Standby-only records with a server-enforced 15-second cancellation window and immutable final history
+- [x] Standby-only records (updated: no countdown; admin edit/delete)
 - [x] Date-range search and bounded pagination for missions and standby
 - [x] Tests and signed-in verification (temporary test admin; submission/cancel/reload, 21-row archive pagination, locked UI, desktop/mobile)
 
@@ -56,3 +56,11 @@
 - [ ] Hide Lovable badge (publishing setting requires eligible plan/editor permission)
 - [ ] Payroll & financial reports (PDF/Excel)
 - [ ] Reports & analytics
+
+## Current request
+- [x] Dashboard standby shortcut
+- [x] Driver folders in mission and standby history with server-side filtering
+- [x] Persian calendar for date selection
+- [x] Remove standby countdown and allow admin editing/deletion
+- [ ] Verify signed-in creation, editing, deletion and folder filters
+- [ ] Hide Lovable badge (blocked: requires editor role on Pro or higher)
