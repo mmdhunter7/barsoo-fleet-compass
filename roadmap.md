@@ -62,5 +62,5 @@
 - [x] Driver folders in mission and standby history with server-side filtering
 - [x] Persian calendar for date selection
 - [x] Remove standby countdown and allow admin editing/deletion
-- [ ] Verify signed-in creation, editing, deletion and folder filters
+- [x] Verify signed-in creation, editing, deletion and folder filters
 - [ ] Hide Lovable badge (blocked: requires editor role on Pro or higher)

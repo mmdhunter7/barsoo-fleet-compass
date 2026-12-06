@@ -3,10 +3,14 @@
 import * as React from "react";
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { DayButton, DayPicker, getDefaultClassNames } from "react-day-picker";
-import { DayPicker as PersianDayPicker } from "react-day-picker/persian";
+import { DayPicker as PersianDayPicker, faIR } from "react-day-picker/persian";
 
 import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
+
+function PersianCalendar(props: React.ComponentProps<typeof DayPicker>) {
+  return <PersianDayPicker {...props} locale={faIR} />;
+}
 
 function Calendar({
   className,
@@ -23,7 +27,7 @@ function Calendar({
   persian?: boolean;
 }) {
   const defaultClassNames = getDefaultClassNames();
-  const Picker = persian ? PersianDayPicker : DayPicker;
+  const Picker = persian ? PersianCalendar : DayPicker;
 
   return (
     <Picker
