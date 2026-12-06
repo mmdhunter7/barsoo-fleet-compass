@@ -14,7 +14,8 @@ import { JalaliDatePicker } from "@/components/app/JalaliDatePicker";
 import { DriverFolders } from "@/components/app/DriverFolders";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { driversQuery, employeesQuery, missionHistoryQuery, settingsQuery } from "@/lib/queries";
+import { driversQuery, employeesQuery, missionHistoryQuery, historyTotalQuery, settingsQuery } from "@/lib/queries";
+import { flightsQuery, type FlightTraveler } from "@/lib/travel-queries";
 import { saveMissions, sendMissionSms } from "@/lib/missions.functions";
 import { readError } from "@/lib/errors";
 import { formatJalali, toFaDigits } from "@/lib/fa";
@@ -38,6 +39,8 @@ function MissionsPage() {
   const queryClient = useQueryClient();
   const { data: drivers } = useSuspenseQuery(driversQuery);
   const [driverId, setDriverId] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const total = useQuery(historyTotalQuery("mission", driverId));
   const smsFn = useServerFn(sendMissionSms);
   const days = useMemo(() => Array.from({ length: 7 }, (_, i) => iranToday(i)), []);
   const [date, setDate] = useState(iranToday());
@@ -45,8 +48,8 @@ function MissionsPage() {
   const [cursors, setCursors] = useState<Array<{ date: string; id: string }>>([]);
   const [open, setOpen] = useState(false);
   const [smsBusy, setSmsBusy] = useState<string | null>(null);
-  const filter = { from: date, to: toDate, driverId, cursor: cursors.at(-1) ?? null };
-  const missions = useQuery({ ...missionHistoryQuery(filter), enabled: Boolean(date && toDate && date <= toDate) });
+  const filter = { from: date, to: toDate, driverId, search, cursor: cursors.at(-1) ?? null };
+  const missions = useQuery({ ...missionHistoryQuery(filter), enabled: Boolean(driverId && date && toDate && date <= toDate) });
   const refresh = () => Promise.all([queryClient.invalidateQueries({ queryKey: ["missions"] }), queryClient.invalidateQueries({ queryKey: ["sms-outbox"] })]);
   function selectDay(day: string) { setDate(day); setToDate(day); setCursors([]); }
 
@@ -74,9 +77,12 @@ function MissionsPage() {
     <div>
       <PageHeader
         title="ماموریت‌ها"
-        actions={<Button variant="hero" size="lg" onClick={() => setOpen(true)}><Plus /> ثبت جدید</Button>}
+        description={total.isError ? "شمارش سوابق انجام نشد" : `تعداد کل ماموریت‌ها${driverId ? "ی این راننده" : ""}: ${total.data == null ? "…" : toFaDigits(total.data)}`}
+        actions={driverId ? <Button variant="hero" size="lg" onClick={() => setOpen(true)}><Plus /> ثبت جدید</Button> : null}
       />
       <DriverFolders drivers={drivers} selected={driverId} onSelect={(id) => { setDriverId(id); setCursors([]); }} />
+      {driverId ? <>
+      <Input aria-label="جستجوی ماموریت" placeholder="جستجوی مبدا، مقصد یا توضیحات…" maxLength={100} value={search} onChange={(e) => { setSearch(e.target.value); setCursors([]); }} className="mb-4" />
       <div className="mb-4 grid gap-3 sm:grid-cols-2">
         <div className="space-y-1"><Label htmlFor="history-from">از تاریخ</Label><JalaliDatePicker id="history-from" value={date} onChange={(value) => { setDate(value); setCursors([]); }} /></div>
         <div className="space-y-1"><Label htmlFor="history-to">تا تاریخ</Label><JalaliDatePicker id="history-to" value={toDate} onChange={(value) => { setToDate(value); setCursors([]); }} /></div>
@@ -111,7 +117,8 @@ function MissionsPage() {
       ) : (
         <EmptyState icon={CalendarClock} title="در این بازه ماموریتی ثبت نشده" text="" action={<Button variant="hero" onClick={() => setOpen(true)}><Plus /> ثبت ماموریت</Button>} />
       )}
-      <NewMissionDialog open={open} onOpenChange={setOpen} defaultDate={date} onSaved={async (d) => { selectDay(d); await refresh(); }} />
+      <NewMissionDialog open={open} onOpenChange={setOpen} defaultDate={date} folderId={driverId} onSaved={async (d) => { selectDay(d); await refresh(); }} />
+      </> : null}
     </div>
   );
 }
@@ -123,7 +130,7 @@ function smsResultText(r: { sent: number; queued: number; failed: number; noPhon
     : `${toFaDigits(r.queued)} پیامک ساخته شد؛ پس از راه‌اندازی سامانهٔ پیامکی ارسال می‌شود`;
 }
 
-function NewMissionDialog({ open, onOpenChange, defaultDate, onSaved }: { open: boolean; onOpenChange: (v: boolean) => void; defaultDate: string; onSaved: (date: string) => Promise<void> }) {
+function NewMissionDialog({ open, onOpenChange, defaultDate, folderId, onSaved }: { open: boolean; onOpenChange: (v: boolean) => void; defaultDate: string; folderId: string; onSaved: (date: string) => Promise<void> }) {
   const { data: drivers } = useSuspenseQuery(driversQuery);
   const { data: employees } = useSuspenseQuery(employeesQuery);
   const { data: settings } = useSuspenseQuery(settingsQuery);
@@ -133,7 +140,10 @@ function NewMissionDialog({ open, onOpenChange, defaultDate, onSaved }: { open: 
   const activeEmployees = employees.filter((e) => e.profile.is_active);
   const [date, setDate] = useState(defaultDate);
   useEffect(() => { if (open) setDate(defaultDate); }, [open, defaultDate]);
-  const [driverId, setDriverId] = useState("");
+  const driverId = folderId;
+  const [flightSearch, setFlightSearch] = useState("");
+  const flightResults = useQuery({ ...flightsQuery(flightSearch, 0), enabled: open });
+  const [flightPicked, setFlightPicked] = useState<FlightTraveler[]>([]);
   const [time, setTime] = useState("08:00");
   const [origin, setOrigin] = useState("");
   const [destination, setDestination] = useState("");
@@ -158,6 +168,7 @@ function NewMissionDialog({ open, onOpenChange, defaultDate, onSaved }: { open: 
     if (!origin.trim() || !destination.trim()) return void toast.error("مبدا و مقصد را بنویسید");
     const extras = extra.split(/[\n،,]/).map((x) => x.trim()).filter(Boolean);
     const stops = [
+      ...flightPicked.map((f) => ({ flightTravelerId: f.id, employeeId: null, passengerName: f.full_name, passengerPhone: f.phone, address: null, lat: null, lng: null, eta: null })),
       ...activeEmployees.filter((x) => picked.has(x.id)).map((x) => ({ employeeId: x.id, passengerName: x.profile.full_name, passengerPhone: x.profile.phone, address: x.home_address, lat: x.home_lat, lng: x.home_lng, eta: null })),
       ...extras.map((name) => ({ employeeId: null, passengerName: name.slice(0, 120), passengerPhone: null, address: null, lat: null, lng: null, eta: null })),
     ];
@@ -168,6 +179,7 @@ function NewMissionDialog({ open, onOpenChange, defaultDate, onSaved }: { open: 
       const { ids } = await saveFn({
         data: {
           date,
+          folderId,
           kind: "mission",
           replacePlan: false,
           missions: [{
@@ -188,6 +200,7 @@ function NewMissionDialog({ open, onOpenChange, defaultDate, onSaved }: { open: 
       if (autoSms) toast.message(smsResultText(await smsFn({ data: { missionIds: ids } })));
       await onSaved(date);
       setPicked(new Set());
+      setFlightPicked([]);
       setExtra("");
       setNotes("");
       onOpenChange(false);
@@ -209,7 +222,7 @@ function NewMissionDialog({ open, onOpenChange, defaultDate, onSaved }: { open: 
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="space-y-2">
               <Label htmlFor="ms-driver">راننده</Label>
-              <select id="ms-driver" value={driverId} onChange={(e) => setDriverId(e.target.value)} className={selectCls}>
+              <select id="ms-driver" value={driverId} disabled className={selectCls}>
                 <option value="">انتخاب کنید…</option>
                 {activeDrivers.map((d) => <option key={d.id} value={d.id}>{d.profile.full_name}{d.vehicle ? ` — ${d.vehicle.model}` : ""}</option>)}
               </select>
@@ -237,6 +250,11 @@ function NewMissionDialog({ open, onOpenChange, defaultDate, onSaved }: { open: 
             <Input value={extra} onChange={(e) => setExtra(e.target.value)} placeholder="نام مسافران دیگر (با ، جدا کنید)" className="h-11 rounded-xl" />
           </div>
           <div className="space-y-2"><Label htmlFor="ms-notes">توضیحات (اختیاری)</Label><Textarea id="ms-notes" rows={2} maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)} className="rounded-xl" /></div>
+          <div className="space-y-2"><Label htmlFor="flight-passenger-search">مسافران پروازی</Label><Input id="flight-passenger-search" placeholder="جستجوی مسافر یا شماره پرواز…" value={flightSearch} onChange={(e) => setFlightSearch(e.target.value)} />
+            {flightPicked.map((f) => <Button type="button" key={f.id} variant="soft" size="sm" onClick={() => setFlightPicked((rows) => rows.filter((r) => r.id !== f.id))}>{f.full_name}<Trash2 className="h-3 w-3" /></Button>)}
+            <div className="max-h-32 space-y-1 overflow-y-auto">{flightResults.data?.rows.filter((f) => !flightPicked.some((r) => r.id === f.id)).map((f) => <Button type="button" variant="outline" size="sm" key={f.id} className="w-full justify-start" onClick={() => setFlightPicked((rows) => [...rows, f])}><Plus className="h-3 w-3" />{f.full_name} {f.outbound_number ? `· ${toFaDigits(f.outbound_number)}` : ""}</Button>)}</div>
+            {flightResults.error ? <p className="text-sm text-destructive">{readError(flightResults.error)}</p> : null}
+          </div>
           <label className="flex cursor-pointer items-center gap-2 text-sm">
             <input type="checkbox" checked={autoSms} onChange={(e) => setAutoSms(e.target.checked)} className="h-4 w-4 accent-[var(--primary)]" /> پیامک راننده بلافاصله پس از ثبت ساخته و ارسال شود
           </label>

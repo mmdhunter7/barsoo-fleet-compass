@@ -22,6 +22,20 @@
       "when": 1796457917095,
       "tag": "0002_editable_admin_standby_driver_history",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796559727445,
+      "tag": "0003_driver_documents_and_flight_travelers",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796559746137,
+      "tag": "0004_driver_document_alerts",
+      "breakpoints": true
     }
   ]
 }

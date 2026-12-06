@@ -6,6 +6,7 @@ export const historyFilterSchema = z.object({
   from: calendarDate,
   to: calendarDate,
   driverId: z.string().uuid().nullable().default(null),
+  search: z.string().max(100).default(""),
   cursor: z.object({ date: calendarDate, id: z.string().uuid() }).nullable().default(null),
 }).refine((v) => v.from <= v.to, "تاریخ پایان نباید قبل از تاریخ شروع باشد");
 export type HistoryFilter = z.input<typeof historyFilterSchema>;

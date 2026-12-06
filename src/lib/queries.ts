@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { AppRole } from "@/lib/fa";
 import type { Database } from "@/integrations/supabase/types";
 import { historyFilterSchema, historyPage, HISTORY_PAGE_SIZE, type HistoryFilter } from "@/lib/history";
+import { searchTerm } from "@/lib/record-rules";
 
 export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 export type Vehicle = Database["public"]["Tables"]["vehicles"]["Row"];
@@ -194,6 +195,17 @@ export const restrictionsQuery = queryOptions({
 
 export type StandbyRecord = Database["public"]["Tables"]["standby_records"]["Row"];
 
+export const historyTotalQuery = (kind: "mission" | "standby", driverId: string | null = null) => queryOptions({
+  queryKey: [kind === "mission" ? "missions" : "standby-history", "total", driverId],
+  queryFn: async () => {
+    let q = kind === "mission" ? supabase.from("missions").select("id", { count: "exact", head: true }).eq("kind", "mission") : supabase.from("standby_records").select("id", { count: "exact", head: true });
+    if (driverId) q = q.eq("driver_id", driverId);
+    const { count, error } = await q;
+    if (error) throw error;
+    return count ?? 0;
+  },
+});
+
 export const missionHistoryQuery = (filter: HistoryFilter) => queryOptions({
   queryKey: ["missions", "history", "mission-only", filter],
   queryFn: async () => {
@@ -203,6 +215,8 @@ export const missionHistoryQuery = (filter: HistoryFilter) => queryOptions({
       .gte("mission_date", f.from).lte("mission_date", f.to)
       .order("mission_date", { ascending: false }).order("id", { ascending: false });
     if (f.driverId) q = q.eq("driver_id", f.driverId);
+    const term = searchTerm(f.search);
+    if (term) q = q.or(`origin_label.ilike.%${term}%,destination_label.ilike.%${term}%,notes.ilike.%${term}%`);
     if (f.cursor) q = q.or(`mission_date.lt.${f.cursor.date},and(mission_date.eq.${f.cursor.date},id.lt.${f.cursor.id})`);
     q = q.limit(HISTORY_PAGE_SIZE + 1);
     const { data, error } = await q;
@@ -219,6 +233,8 @@ export const standbyHistoryQuery = (filter: HistoryFilter) => queryOptions({
       .gte("duty_date", f.from).lte("duty_date", f.to)
       .order("duty_date", { ascending: false }).order("id", { ascending: false });
     if (f.driverId) q = q.eq("driver_id", f.driverId);
+    const term = searchTerm(f.search);
+    if (term) q = q.or(`notes.ilike.%${term}%,vehicle_label.ilike.%${term}%`);
     if (f.cursor) q = q.or(`duty_date.lt.${f.cursor.date},and(duty_date.eq.${f.cursor.date},id.lt.${f.cursor.id})`);
     q = q.limit(HISTORY_PAGE_SIZE + 1);
     const { data, error } = await q;

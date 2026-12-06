@@ -1,5 +1,11 @@
 # Barsoo roadmap
 
+## Driver folders, documents and flights
+- [ ] Lock new mission/standby registration to the selected driver; exact totals and search
+- [ ] Driver documents, insurance and advance expiry warnings
+- [ ] Flying personnel panel with outbound/return tickets and mission passenger selection
+- [ ] Verify saved records, edit/delete, search and expiry rules
+
 ## Stage 1 (done)
 - [x] Design system, logo, favicon, Persian RTL
 - [x] Landing page

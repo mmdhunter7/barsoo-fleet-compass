@@ -66,6 +66,48 @@ export type Database = {
         }
         Relationships: []
       }
+      driver_documents: {
+        Row: {
+          created_at: string
+          document_number: string | null
+          document_type: string
+          driver_id: string
+          expires_on: string
+          id: string
+          notes: string | null
+          warning_days: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          document_number?: string | null
+          document_type: string
+          driver_id: string
+          expires_on: string
+          id?: string
+          notes?: string | null
+          warning_days?: number
+        }
+        Update: {
+          created_at?: string
+          document_number?: string | null
+          document_type?: string
+          driver_id?: string
+          expires_on?: string
+          id?: string
+          notes?: string | null
+          warning_days?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "driver_documents_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "drivers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       drivers: {
         Row: {
           created_at: string
@@ -154,6 +196,67 @@ export type Database = {
           },
         ]
       }
+      flight_travelers: {
+        Row: {
+          created_at: string
+          full_name: string
+          id: string
+          notes: string | null
+          outbound_date: string | null
+          outbound_destination: string | null
+          outbound_number: string | null
+          outbound_origin: string | null
+          outbound_ticket: string | null
+          outbound_time: string | null
+          phone: string | null
+          return_date: string | null
+          return_destination: string | null
+          return_number: string | null
+          return_origin: string | null
+          return_ticket: string | null
+          return_time: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          full_name: string
+          id?: string
+          notes?: string | null
+          outbound_date?: string | null
+          outbound_destination?: string | null
+          outbound_number?: string | null
+          outbound_origin?: string | null
+          outbound_ticket?: string | null
+          outbound_time?: string | null
+          phone?: string | null
+          return_date?: string | null
+          return_destination?: string | null
+          return_number?: string | null
+          return_origin?: string | null
+          return_ticket?: string | null
+          return_time?: string | null
+        }
+        Update: {
+          created_at?: string
+          full_name?: string
+          id?: string
+          notes?: string | null
+          outbound_date?: string | null
+          outbound_destination?: string | null
+          outbound_number?: string | null
+          outbound_origin?: string | null
+          outbound_ticket?: string | null
+          outbound_time?: string | null
+          phone?: string | null
+          return_date?: string | null
+          return_destination?: string | null
+          return_number?: string | null
+          return_origin?: string | null
+          return_ticket?: string | null
+          return_time?: string | null
+        }
+        Relationships: []
+      }
       messages: {
         Row: {
           body: string
@@ -207,6 +310,7 @@ export type Database = {
           address: string | null
           employee_id: string | null
           eta: string | null
+          flight_traveler_id: string | null
           id: string
           lat: number | null
           lng: number | null
@@ -220,6 +324,7 @@ export type Database = {
           address?: string | null
           employee_id?: string | null
           eta?: string | null
+          flight_traveler_id?: string | null
           id?: string
           lat?: number | null
           lng?: number | null
@@ -232,6 +337,7 @@ export type Database = {
           address?: string | null
           employee_id?: string | null
           eta?: string | null
+          flight_traveler_id?: string | null
           id?: string
           lat?: number | null
           lng?: number | null
@@ -246,6 +352,13 @@ export type Database = {
             columns: ["employee_id"]
             isOneToOne: false
             referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mission_stops_flight_traveler_id_fkey"
+            columns: ["flight_traveler_id"]
+            isOneToOne: false
+            referencedRelation: "flight_travelers"
             referencedColumns: ["id"]
           },
           {
@@ -616,7 +729,29 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      driver_document_alerts: {
+        Row: {
+          created_at: string | null
+          document_number: string | null
+          document_type: string | null
+          driver_id: string | null
+          driver_name: string | null
+          expires_on: string | null
+          id: string | null
+          notes: string | null
+          warning_days: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "driver_documents_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "drivers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       admin_exists: { Args: Record<PropertyKey, never>; Returns: boolean }

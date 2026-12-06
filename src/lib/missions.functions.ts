@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAdmin } from "@/lib/admin-check";
+import { folderDriver } from "@/lib/record-rules";
 import { buildDriverSms, buildPassengerSms, normalizeIranMobile, type MissionKind } from "@/lib/sms";
 
 const hhmm = z.string().regex(/^\d{2}:\d{2}(:\d{2})?$/);
@@ -10,6 +11,7 @@ const optNum = z.number().finite().nullable().optional().transform((v) => v ?? n
 const optText = z.string().trim().max(500).nullable().optional().transform((v) => (v ? v : null));
 
 const stopSchema = z.object({
+  flightTravelerId: z.string().uuid().nullable().optional().transform((v) => v ?? null),
   employeeId: z.string().uuid().nullable().optional().transform((v) => v ?? null),
   passengerName: z.string().trim().min(1).max(120),
   passengerPhone: optText,
@@ -46,11 +48,12 @@ const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 export const saveMissions = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) =>
-    z.object({ date, kind: z.enum(["morning", "afternoon", "mission"]), replacePlan: z.boolean(), missions: z.array(missionSchema).min(1).max(60) }).parse(input),
+    z.object({ date, folderId: z.string().uuid().nullable().optional(), kind: z.enum(["morning", "afternoon", "mission"]), replacePlan: z.boolean(), missions: z.array(missionSchema).min(1).max(60) }).parse(input),
   )
   .handler(async ({ data, context }) => {
     const sb = context.supabase;
     await assertAdmin(sb, context.userId);
+    for (const m of data.missions) folderDriver(data.folderId, m.driverId);
     if (data.replacePlan && data.kind !== "mission") {
       const del = await sb.from("missions").delete().eq("mission_date", data.date).eq("kind", data.kind);
       if (del.error) throw new Error(del.error.message);
@@ -91,6 +94,7 @@ export const saveMissions = createServerFn({ method: "POST" })
             mission_id: ins.data.id,
             seq: i + 1,
             employee_id: s.employeeId,
+            flight_traveler_id: s.flightTravelerId,
             passenger_name: s.passengerName,
             passenger_phone: s.passengerPhone,
             address: s.address,

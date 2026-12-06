@@ -2,12 +2,14 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAdmin } from "@/lib/admin-check";
+import { folderDriver } from "@/lib/record-rules";
 
 export const submitStandby = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => z.object({ driverId: z.string().uuid(), date: z.iso.date(), notes: z.string().trim().max(500) }).parse(input))
+  .inputValidator((input: unknown) => z.object({ driverId: z.string().uuid(), folderId: z.string().uuid().nullable().optional(), date: z.iso.date(), notes: z.string().trim().max(500) }).parse(input))
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
+    folderDriver(data.folderId, data.driverId);
     const { data: driver, error } = await context.supabase.from("drivers").select("id, profile:profiles!inner(full_name,is_active), vehicle:vehicles(model,plate_number)").eq("id", data.driverId).single();
     if (error || !driver?.profile.is_active) throw new Error("رانندهٔ فعال یافت نشد");
     const { data: row, error: saveError } = await context.supabase.from("standby_records").insert({

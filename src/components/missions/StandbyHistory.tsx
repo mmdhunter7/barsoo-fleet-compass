@@ -28,14 +28,14 @@ export function StandbyForm({ drivers, defaultDate, defaultDriverId = "", row, o
     setBusy(true);
     try {
       if (row) await update({ data: { id: row.id, driverId, date, notes } });
-      else await submit({ data: { driverId, date, notes } });
+      else await submit({ data: { driverId, folderId: defaultDriverId || null, date, notes } });
       await onSaved(date);
       toast.success(row ? "سابقه ویرایش شد" : "در اختیار ثبت شد");
     } catch (error) { toast.error(readError(error)); }
     finally { setBusy(false); }
   }
   return <form onSubmit={save} className="space-y-4">
-    <div className="space-y-2"><Label htmlFor="standby-driver">راننده</Label><select id="standby-driver" required value={driverId} onChange={(e) => setDriverId(e.target.value)} className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm"><option value="">انتخاب کنید…</option>{row && !drivers.some((d) => d.id === row.driver_id) ? <option value={row.driver_id}>{row.driver_name}</option> : null}{drivers.filter((d) => d.profile.is_active || d.id === row?.driver_id).map((d) => <option key={d.id} value={d.id}>{d.profile.full_name}</option>)}</select></div>
+    <div className="space-y-2"><Label htmlFor="standby-driver">راننده</Label><select id="standby-driver" disabled={Boolean(defaultDriverId || row)} required value={driverId} onChange={(e) => setDriverId(e.target.value)} className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm"><option value="">انتخاب کنید…</option>{row && !drivers.some((d) => d.id === row.driver_id) ? <option value={row.driver_id}>{row.driver_name}</option> : null}{drivers.filter((d) => d.profile.is_active || d.id === row?.driver_id).map((d) => <option key={d.id} value={d.id}>{d.profile.full_name}</option>)}</select></div>
     <div className="space-y-2"><Label htmlFor="standby-date">تاریخ در اختیار</Label><JalaliDatePicker id="standby-date" required value={date} onChange={setDate} /></div>
     <div className="space-y-2"><Label htmlFor="standby-notes">توضیحات</Label><Textarea id="standby-notes" maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)} /></div>
     <Button type="submit" variant="hero" className="w-full" disabled={busy || !date || !driverId}>{busy ? <Loader2 className="animate-spin" /> : <Check />} {row ? "ذخیره تغییرات" : "ثبت در اختیار"}</Button>
