@@ -38,6 +38,7 @@ export const updateStandby = createServerFn({ method: "POST" })
     await assertAdmin(context.supabase, context.userId);
     const { data: existing, error: readError } = await context.supabase.from("standby_records").select("driver_id").eq("id", data.id).single();
     if (readError || !existing) throw new Error("سابقه یافت نشد");
+    folderDriver(existing.driver_id, data.driverId);
     let changes: { duty_date: string; notes: string | null; driver_id?: string; driver_name?: string; vehicle_label?: string | null } = { duty_date: data.date, notes: data.notes || null };
     if (existing.driver_id !== data.driverId) {
       const { data: driver, error } = await context.supabase.from("drivers").select("id, profile:profiles!inner(full_name,is_active), vehicle:vehicles(model,plate_number)").eq("id", data.driverId).single();

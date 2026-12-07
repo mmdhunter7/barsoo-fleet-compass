@@ -39,8 +39,8 @@ function StandbyPage() {
   const total = useQuery(historyTotalQuery("standby", driverId));
   const [cursors, setCursors] = useState<Array<{ date: string; id: string }>>([]);
   return <div>
-    <PageHeader title="در اختیار" description={total.isError ? "شمارش سوابق انجام نشد" : `تعداد کل سوابق در اختیار${driverId ? " این راننده" : ""}: ${total.data == null ? "…" : toFaDigits(total.data)}`} actions={driverId ? <Button variant="hero" onClick={() => setOpen(true)}><Plus /> ثبت در اختیار</Button> : null} />
-    <DriverFolders drivers={drivers} selected={driverId} onSelect={(id) => { setDriverId(id); setCursors([]); }} />
+    <PageHeader title="در اختیار" description={total.isError ? "شمارش سوابق انجام نشد" : `تعداد کل سوابق در اختیار${driverId ? " این راننده" : ""}: ${total.data == null ? "…" : toFaDigits(total.data)}`} actions={driverId && drivers.some((d) => d.id === driverId && d.profile.is_active) ? <Button variant="hero" onClick={() => setOpen(true)}><Plus /> ثبت در اختیار</Button> : null} />
+    <DriverFolders kind="standby" drivers={drivers} selected={driverId} onSelect={(id) => { setDriverId(id); setSearch(""); setCursors([]); }} />
     {driverId ? <>
     <Input aria-label="جستجوی در اختیار" placeholder="جستجوی خودرو یا توضیحات…" maxLength={100} value={search} onChange={(e) => { setSearch(e.target.value); setCursors([]); }} className="mb-4" />
     <div className="mb-6 grid gap-4 sm:grid-cols-2">

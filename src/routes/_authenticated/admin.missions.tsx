@@ -78,9 +78,9 @@ function MissionsPage() {
       <PageHeader
         title="ماموریت‌ها"
         description={total.isError ? "شمارش سوابق انجام نشد" : `تعداد کل ماموریت‌ها${driverId ? "ی این راننده" : ""}: ${total.data == null ? "…" : toFaDigits(total.data)}`}
-        actions={driverId ? <Button variant="hero" size="lg" onClick={() => setOpen(true)}><Plus /> ثبت جدید</Button> : null}
+        actions={driverId && drivers.some((d) => d.id === driverId && d.profile.is_active) ? <Button variant="hero" size="lg" onClick={() => setOpen(true)}><Plus /> ثبت جدید</Button> : null}
       />
-      <DriverFolders drivers={drivers} selected={driverId} onSelect={(id) => { setDriverId(id); setCursors([]); }} />
+      <DriverFolders kind="mission" drivers={drivers} selected={driverId} onSelect={(id) => { setDriverId(id); setSearch(""); setCursors([]); }} />
       {driverId ? <>
       <Input aria-label="جستجوی ماموریت" placeholder="جستجوی مبدا، مقصد یا توضیحات…" maxLength={100} value={search} onChange={(e) => { setSearch(e.target.value); setCursors([]); }} className="mb-4" />
       <div className="mb-4 grid gap-3 sm:grid-cols-2">
@@ -115,7 +115,7 @@ function MissionsPage() {
           <div className="flex gap-2"><Button variant="outline" disabled={!cursors.length} onClick={() => setCursors((c) => c.slice(0, -1))}>صفحهٔ قبل</Button><Button variant="outline" disabled={!missions.data.next} onClick={() => { const next = missions.data?.next; if (next) setCursors((c) => [...c, next]); }}>صفحهٔ بعد</Button></div>
         </div>
       ) : (
-        <EmptyState icon={CalendarClock} title="در این بازه ماموریتی ثبت نشده" text="" action={<Button variant="hero" onClick={() => setOpen(true)}><Plus /> ثبت ماموریت</Button>} />
+        <EmptyState icon={CalendarClock} title="در این بازه ماموریتی ثبت نشده" text="" action={drivers.some((d) => d.id === driverId && d.profile.is_active) ? <Button variant="hero" onClick={() => setOpen(true)}><Plus /> ثبت ماموریت</Button> : null} />
       )}
       <NewMissionDialog open={open} onOpenChange={setOpen} defaultDate={date} folderId={driverId} onSaved={async (d) => { selectDay(d); await refresh(); }} />
       </> : null}

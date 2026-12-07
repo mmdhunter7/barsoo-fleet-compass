@@ -18,8 +18,10 @@ import { Route as AuthenticatedDriverRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedEmployeeRouteImport } from './routes/_authenticated/employee'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminAccountRouteImport } from './routes/_authenticated/admin.account'
+import { Route as AuthenticatedAdminDocumentsRouteImport } from './routes/_authenticated/admin.documents'
 import { Route as AuthenticatedAdminDriversRouteImport } from './routes/_authenticated/admin.drivers'
 import { Route as AuthenticatedAdminEmployeesRouteImport } from './routes/_authenticated/admin.employees'
+import { Route as AuthenticatedAdminFlightsRouteImport } from './routes/_authenticated/admin.flights'
 import { Route as AuthenticatedAdminMessagesRouteImport } from './routes/_authenticated/admin.messages'
 import { Route as AuthenticatedAdminMissionsRouteImport } from './routes/_authenticated/admin.missions'
 import { Route as AuthenticatedAdminPlanningRouteImport } from './routes/_authenticated/admin.planning'
@@ -82,6 +84,12 @@ const AuthenticatedAdminAccountRoute =
     path: '/account',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminDocumentsRoute =
+  AuthenticatedAdminDocumentsRouteImport.update({
+    id: '/documents',
+    path: '/documents',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminDriversRoute =
   AuthenticatedAdminDriversRouteImport.update({
     id: '/drivers',
@@ -92,6 +100,12 @@ const AuthenticatedAdminEmployeesRoute =
   AuthenticatedAdminEmployeesRouteImport.update({
     id: '/employees',
     path: '/employees',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminFlightsRoute =
+  AuthenticatedAdminFlightsRouteImport.update({
+    id: '/flights',
+    path: '/flights',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 const AuthenticatedAdminMessagesRoute =
@@ -198,8 +212,10 @@ export interface FileRoutesByFullPath {
   '/driver': typeof AuthenticatedDriverRouteWithChildren
   '/employee': typeof AuthenticatedEmployeeRouteWithChildren
   '/admin/account': typeof AuthenticatedAdminAccountRoute
+  '/admin/documents': typeof AuthenticatedAdminDocumentsRoute
   '/admin/drivers': typeof AuthenticatedAdminDriversRoute
   '/admin/employees': typeof AuthenticatedAdminEmployeesRoute
+  '/admin/flights': typeof AuthenticatedAdminFlightsRoute
   '/admin/messages': typeof AuthenticatedAdminMessagesRoute
   '/admin/missions': typeof AuthenticatedAdminMissionsRoute
   '/admin/planning': typeof AuthenticatedAdminPlanningRoute
@@ -223,8 +239,10 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/setup': typeof SetupRoute
   '/admin/account': typeof AuthenticatedAdminAccountRoute
+  '/admin/documents': typeof AuthenticatedAdminDocumentsRoute
   '/admin/drivers': typeof AuthenticatedAdminDriversRoute
   '/admin/employees': typeof AuthenticatedAdminEmployeesRoute
+  '/admin/flights': typeof AuthenticatedAdminFlightsRoute
   '/admin/messages': typeof AuthenticatedAdminMessagesRoute
   '/admin/missions': typeof AuthenticatedAdminMissionsRoute
   '/admin/planning': typeof AuthenticatedAdminPlanningRoute
@@ -253,8 +271,10 @@ export interface FileRoutesById {
   '/_authenticated/driver': typeof AuthenticatedDriverRouteWithChildren
   '/_authenticated/employee': typeof AuthenticatedEmployeeRouteWithChildren
   '/_authenticated/admin/account': typeof AuthenticatedAdminAccountRoute
+  '/_authenticated/admin/documents': typeof AuthenticatedAdminDocumentsRoute
   '/_authenticated/admin/drivers': typeof AuthenticatedAdminDriversRoute
   '/_authenticated/admin/employees': typeof AuthenticatedAdminEmployeesRoute
+  '/_authenticated/admin/flights': typeof AuthenticatedAdminFlightsRoute
   '/_authenticated/admin/messages': typeof AuthenticatedAdminMessagesRoute
   '/_authenticated/admin/missions': typeof AuthenticatedAdminMissionsRoute
   '/_authenticated/admin/planning': typeof AuthenticatedAdminPlanningRoute
@@ -283,8 +303,10 @@ export interface FileRouteTypes {
     | '/driver'
     | '/employee'
     | '/admin/account'
+    | '/admin/documents'
     | '/admin/drivers'
     | '/admin/employees'
+    | '/admin/flights'
     | '/admin/messages'
     | '/admin/missions'
     | '/admin/planning'
@@ -308,8 +330,10 @@ export interface FileRouteTypes {
     | '/login'
     | '/setup'
     | '/admin/account'
+    | '/admin/documents'
     | '/admin/drivers'
     | '/admin/employees'
+    | '/admin/flights'
     | '/admin/messages'
     | '/admin/missions'
     | '/admin/planning'
@@ -337,8 +361,10 @@ export interface FileRouteTypes {
     | '/_authenticated/driver'
     | '/_authenticated/employee'
     | '/_authenticated/admin/account'
+    | '/_authenticated/admin/documents'
     | '/_authenticated/admin/drivers'
     | '/_authenticated/admin/employees'
+    | '/_authenticated/admin/flights'
     | '/_authenticated/admin/messages'
     | '/_authenticated/admin/missions'
     | '/_authenticated/admin/planning'
@@ -430,6 +456,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAccountRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/documents': {
+      id: '/_authenticated/admin/documents'
+      path: '/documents'
+      fullPath: '/admin/documents'
+      preLoaderRoute: typeof AuthenticatedAdminDocumentsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/drivers': {
       id: '/_authenticated/admin/drivers'
       path: '/drivers'
@@ -442,6 +475,13 @@ declare module '@tanstack/react-router' {
       path: '/employees'
       fullPath: '/admin/employees'
       preLoaderRoute: typeof AuthenticatedAdminEmployeesRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/flights': {
+      id: '/_authenticated/admin/flights'
+      path: '/flights'
+      fullPath: '/admin/flights'
+      preLoaderRoute: typeof AuthenticatedAdminFlightsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/messages': {
@@ -561,8 +601,10 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminAccountRoute: typeof AuthenticatedAdminAccountRoute
+  AuthenticatedAdminDocumentsRoute: typeof AuthenticatedAdminDocumentsRoute
   AuthenticatedAdminDriversRoute: typeof AuthenticatedAdminDriversRoute
   AuthenticatedAdminEmployeesRoute: typeof AuthenticatedAdminEmployeesRoute
+  AuthenticatedAdminFlightsRoute: typeof AuthenticatedAdminFlightsRoute
   AuthenticatedAdminMessagesRoute: typeof AuthenticatedAdminMessagesRoute
   AuthenticatedAdminMissionsRoute: typeof AuthenticatedAdminMissionsRoute
   AuthenticatedAdminPlanningRoute: typeof AuthenticatedAdminPlanningRoute
@@ -576,8 +618,10 @@ interface AuthenticatedAdminRouteChildren {
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminAccountRoute: AuthenticatedAdminAccountRoute,
+  AuthenticatedAdminDocumentsRoute: AuthenticatedAdminDocumentsRoute,
   AuthenticatedAdminDriversRoute: AuthenticatedAdminDriversRoute,
   AuthenticatedAdminEmployeesRoute: AuthenticatedAdminEmployeesRoute,
+  AuthenticatedAdminFlightsRoute: AuthenticatedAdminFlightsRoute,
   AuthenticatedAdminMessagesRoute: AuthenticatedAdminMessagesRoute,
   AuthenticatedAdminMissionsRoute: AuthenticatedAdminMissionsRoute,
   AuthenticatedAdminPlanningRoute: AuthenticatedAdminPlanningRoute,

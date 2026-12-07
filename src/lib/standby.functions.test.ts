@@ -27,6 +27,7 @@ const remove = deleteStandby as unknown as (args: { data: { id: string }; contex
 const update = updateStandby as unknown as (args: { data: { id: string; driverId: string; date: string; notes: string }; context: ReturnType<typeof context> }) => Promise<unknown>;
 beforeEach(() => { state.admin = true; state.deleted = false; state.notes = ""; state.date = "2000-01-01"; });
 describe("editable standby", () => {
+  it("keeps edited records in their original driver's folder", async () => { await expect(update({ data: { id, driverId: "22222222-2222-4222-8222-222222222222", date: "2000-01-02", notes: "اصلاح" }, context: context() })).rejects.toThrow(); expect(state.date).toBe("2000-01-01"); });
   it("lets admins delete an old standby without a countdown", async () => { await remove({ data: { id }, context: context() }); expect(state.deleted).toBe(true); });
   it("lets admins edit the date and notes of old standby", async () => { await update({ data: { id, driverId: id, date: "2000-01-02", notes: "اصلاح" }, context: context() }); expect(state.date).toBe("2000-01-02"); expect(state.notes).toBe("اصلاح"); });
   it("rejects non-admin deletion", async () => { state.admin = false; await expect(remove({ data: { id }, context: context() })).rejects.toThrow("Forbidden"); expect(state.deleted).toBe(false); });

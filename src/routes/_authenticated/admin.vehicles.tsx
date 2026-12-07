@@ -28,7 +28,9 @@ function VehiclesPage() {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Vehicle | null>(null);
+  const [search, setSearch] = useState("");
   const driverOf = (id: string) => drivers.find((d) => d.vehicle_id === id)?.profile.full_name;
+  const filtered = vehicles.filter((v) => [v.model, v.plate_number, v.color, driverOf(v.id)].some((s) => toEnDigits(s ?? "").includes(toEnDigits(search.trim()))));
 
   async function remove(v: Vehicle) {
     const { error } = await supabase.from("vehicles").delete().eq("id", v.id);
@@ -44,11 +46,12 @@ function VehiclesPage() {
         description={`${toFaDigits(vehicles.length)} خودرو · ظرفیت کل ${toFaDigits(vehicles.filter((v) => v.is_active).reduce((s, v) => s + v.capacity, 0))} نفر`}
         actions={<Button variant="hero" onClick={() => { setEditing(null); setOpen(true); }}><Plus /> افزودن خودرو</Button>}
       />
+      <Input aria-label="جستجوی خودروها" placeholder="جستجوی مدل، پلاک، رنگ یا راننده…" value={search} onChange={(e) => setSearch(e.target.value)} className="mb-4 max-w-md" />
       {vehicles.length === 0 ? (
         <EmptyState icon={Bus} title="هنوز خودرویی ثبت نشده" text="خودروها را با پلاک و ظرفیت ثبت کنید تا بتوانید آن‌ها را به رانندگان اختصاص دهید." action={<Button variant="hero" onClick={() => setOpen(true)}><Plus /> افزودن خودرو</Button>} />
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {vehicles.map((v) => (
+          {filtered.map((v) => (
             <article key={v.id} className="rounded-2xl border bg-card p-4 shadow-soft">
               <div className="flex items-center gap-3">
                 <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-accent"><Bus className="h-4 w-4 text-primary" /></span>

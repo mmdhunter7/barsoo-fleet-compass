@@ -10,6 +10,7 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 import { ROLE_LABEL, formatJalali, toFaDigits } from "@/lib/fa";
 import type { Me } from "@/lib/queries";
 import { cn } from "@/lib/utils";
+import { DocumentAlerts } from "@/components/app/DocumentAlerts";
 
 export type NavItem = { to: NonNullable<LinkProps["to"]>; label: string; icon: LucideIcon; exact?: boolean; badge?: number };
 
@@ -52,6 +53,7 @@ export function AppShell({ me, nav, children }: { me: Me; nav: NavItem[]; childr
             <span className="truncate text-sm text-muted-foreground">{formatJalali(new Date(), { weekday: "long", year: "numeric", month: "long", day: "numeric" })}</span>
           </div>
           <div className="flex items-center gap-3">
+            {me.role === "admin" ? <DocumentAlerts /> : null}
             <div className="hidden text-left sm:block">
               <div className="text-sm font-bold">{me.profile.full_name}</div>
               <div className="text-xs text-muted-foreground">{ROLE_LABEL[me.role]}</div>

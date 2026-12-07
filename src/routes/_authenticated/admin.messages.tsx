@@ -8,6 +8,7 @@ import { EmptyState, PageHeader } from "@/components/app/AppShell";
 import { isRead, messageDate } from "@/components/app/MessagesPanel";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import { messagesQuery, type MessageRow } from "@/lib/queries";
 import { ROLE_LABEL, toFaDigits } from "@/lib/fa";
 import { cn } from "@/lib/utils";
@@ -22,6 +23,7 @@ function MessagesPage() {
   const { data: messages } = useSuspenseQuery(messagesQuery);
   const queryClient = useQueryClient();
   const [openId, setOpenId] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
   const unread = messages.filter((m) => !isRead(m)).length;
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["messages"] });
 
@@ -42,11 +44,12 @@ function MessagesPage() {
   return (
     <div className="mx-auto max-w-4xl">
       <PageHeader title="پیام‌های رانندگان و کارکنان" description={unread ? `${toFaDigits(unread)} پیام خوانده‌نشده — با باز کردن هر پیام، سبز می‌شود.` : "همهٔ پیام‌ها خوانده شده‌اند."} />
+      <Input aria-label="جستجوی پیام‌ها" placeholder="جستجوی فرستنده، موضوع یا متن پیام…" value={search} onChange={(e) => setSearch(e.target.value)} className="mb-4" />
       {messages.length === 0 ? (
         <EmptyState icon={MessageSquareText} title="پیامی دریافت نشده" text="پیام‌هایی که رانندگان و کارکنان می‌فرستند اینجا نمایش داده می‌شود." />
       ) : (
         <ul className="space-y-3">
-          {messages.map((m) => {
+          {messages.filter((m) => [m.sender_name, m.subject, m.body].some((s) => s.includes(search.trim()))).map((m) => {
             const read = isRead(m);
             const expanded = openId === m.id;
             return (

@@ -195,6 +195,15 @@ export const restrictionsQuery = queryOptions({
 
 export type StandbyRecord = Database["public"]["Tables"]["standby_records"]["Row"];
 
+export const historyFoldersQuery = (kind: "mission" | "standby") => queryOptions({
+  queryKey: [kind === "mission" ? "missions" : "standby-history", "folders"],
+  queryFn: async () => {
+    const { data, error } = await supabase.from(kind === "mission" ? "mission_driver_folders" : "standby_driver_folders").select("*").order("driver_name");
+    if (error) throw error;
+    return data ?? [];
+  },
+});
+
 export const historyTotalQuery = (kind: "mission" | "standby", driverId: string | null = null) => queryOptions({
   queryKey: [kind === "mission" ? "missions" : "standby-history", "total", driverId],
   queryFn: async () => {

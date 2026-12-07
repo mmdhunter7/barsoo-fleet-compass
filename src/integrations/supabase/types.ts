@@ -204,6 +204,7 @@ export type Database = {
           notes: string | null
           outbound_date: string | null
           outbound_destination: string | null
+          outbound_file: string | null
           outbound_number: string | null
           outbound_origin: string | null
           outbound_ticket: string | null
@@ -211,6 +212,7 @@ export type Database = {
           phone: string | null
           return_date: string | null
           return_destination: string | null
+          return_file: string | null
           return_number: string | null
           return_origin: string | null
           return_ticket: string | null
@@ -224,6 +226,7 @@ export type Database = {
           notes?: string | null
           outbound_date?: string | null
           outbound_destination?: string | null
+          outbound_file?: string | null
           outbound_number?: string | null
           outbound_origin?: string | null
           outbound_ticket?: string | null
@@ -231,6 +234,7 @@ export type Database = {
           phone?: string | null
           return_date?: string | null
           return_destination?: string | null
+          return_file?: string | null
           return_number?: string | null
           return_origin?: string | null
           return_ticket?: string | null
@@ -243,6 +247,7 @@ export type Database = {
           notes?: string | null
           outbound_date?: string | null
           outbound_destination?: string | null
+          outbound_file?: string | null
           outbound_number?: string | null
           outbound_origin?: string | null
           outbound_ticket?: string | null
@@ -250,6 +255,7 @@ export type Database = {
           phone?: string | null
           return_date?: string | null
           return_destination?: string | null
+          return_file?: string | null
           return_number?: string | null
           return_origin?: string | null
           return_ticket?: string | null
@@ -751,6 +757,32 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      mission_driver_folders: {
+        Row: {
+          driver_id: string | null
+          driver_name: string | null
+          total: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "missions_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "drivers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      standby_driver_folders: {
+        Row: {
+          driver_id: string | null
+          driver_name: string | null
+          total: number | null
+        }
+        ComputedFields: never
+        Relationships: []
       }
     }
     Functions: {

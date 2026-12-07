@@ -1,7 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Pencil, Plus, Search, Users } from "lucide-react";
+import { Pencil, Plus, Search, Users, ShieldCheck } from "lucide-react";
 import { EmptyState, PageHeader } from "@/components/app/AppShell";
 import { PersonDialog } from "@/components/app/PersonDialog";
 import { UserAvatar } from "@/components/app/UserAvatar";
@@ -39,9 +39,11 @@ function DriversPage() {
         title="مدیریت رانندگان"
         description={`${toFaDigits(drivers.filter((d) => d.profile.is_active).length)} راننده فعال از ${toFaDigits(drivers.length)} راننده`}
         actions={
+          <div className="flex flex-wrap gap-2"><Button asChild variant="outline"><Link to="/admin/documents"><ShieldCheck className="h-4 w-4" /> بیمه و مدارک</Link></Button>
           <Button variant="hero" onClick={() => { setEditing(null); setOpen(true); }}>
             <Plus /> افزودن راننده
           </Button>
+          </div>
         }
       />
       {drivers.length === 0 ? (

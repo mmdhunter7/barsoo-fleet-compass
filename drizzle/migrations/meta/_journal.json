@@ -36,6 +36,20 @@
       "when": 1796559746137,
       "tag": "0004_driver_document_alerts",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796617630466,
+      "tag": "0005_history_folder_counts",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796617726429,
+      "tag": "0006_private_ticket_attachments",
+      "breakpoints": true
     }
   ]
 }
