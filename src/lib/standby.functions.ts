@@ -39,12 +39,7 @@ export const updateStandby = createServerFn({ method: "POST" })
     const { data: existing, error: readError } = await context.supabase.from("standby_records").select("driver_id").eq("id", data.id).single();
     if (readError || !existing) throw new Error("سابقه یافت نشد");
     folderDriver(existing.driver_id, data.driverId);
-    let changes: { duty_date: string; notes: string | null; driver_id?: string; driver_name?: string; vehicle_label?: string | null } = { duty_date: data.date, notes: data.notes || null };
-    if (existing.driver_id !== data.driverId) {
-      const { data: driver, error } = await context.supabase.from("drivers").select("id, profile:profiles!inner(full_name,is_active), vehicle:vehicles(model,plate_number)").eq("id", data.driverId).single();
-      if (error || !driver?.profile.is_active) throw new Error("رانندهٔ فعال یافت نشد");
-      changes = { ...changes, driver_id: driver.id, driver_name: driver.profile.full_name, vehicle_label: driver.vehicle ? `${driver.vehicle.model} — ${driver.vehicle.plate_number}` : null };
-    }
+    const changes = { duty_date: data.date, notes: data.notes || null };
     const { data: row, error } = await context.supabase.from("standby_records").update(changes).eq("id", data.id).select("*").single();
     if (error) throw new Error(error.message);
     return row;

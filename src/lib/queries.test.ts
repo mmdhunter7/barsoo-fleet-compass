@@ -11,18 +11,27 @@ vi.mock("@/integrations/supabase/client", () => ({
       lte: () => chain,
       order: () => chain,
       limit: (count: number) => { rows = rows.slice(0, count); return chain; },
-      then: (resolve: (value: unknown) => unknown) => Promise.resolve({ data: rows, error: null }).then(resolve),
+      then: (resolve: (value: unknown) => unknown) => Promise.resolve({ data: rows, count: rows.length, error: null }).then(resolve),
     };
     return chain;
   } },
 }));
 import { QueryClient } from "@tanstack/react-query";
-import { missionHistoryQuery, missionsByDateQuery, standbyHistoryQuery } from "./queries";
+import { missionHistoryQuery, missionsByDateQuery, standbyHistoryQuery, historyTotalQuery } from "./queries";
 
 beforeEach(() => {
   state.rows = ["morning", "afternoon", "mission"].map((kind, index) => ({ id: String(index), kind, mission_date: "2026-11-29", stops: [] }));
 });
 describe("mission and service separation", () => {
+  it("counts every mission, not only the current 20-row page, excluding service arrangements", async () => {
+    state.rows = Array.from({ length: 45 }, (_, i) => ({ id: String(i), kind: i < 25 ? "mission" : "morning", mission_date: "2026-11-29", stops: [] }));
+    expect(await new QueryClient().fetchQuery(historyTotalQuery("mission"))).toBe(25);
+  });
+  it("counts all standby records in the selected driver folder", async () => {
+    const driverId = "11111111-1111-4111-8111-111111111111";
+    state.rows = Array.from({ length: 45 }, (_, i) => ({ id: String(i), kind: "", driver_id: i < 25 ? driverId : "22222222-2222-4222-8222-222222222222", mission_date: "2026-11-29", stops: [] }));
+    expect(await new QueryClient().fetchQuery(historyTotalQuery("standby", driverId))).toBe(25);
+  });
   it("filters a driver's missions before pagination", async () => {
     const driverId = "11111111-1111-4111-8111-111111111111";
     state.rows = Array.from({ length: 25 }, (_, i) => ({ id: String(i), kind: "mission", mission_date: "2026-11-29", driver_id: "22222222-2222-4222-8222-222222222222", stops: [] }));

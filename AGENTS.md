@@ -46,3 +46,7 @@ use the editor.
 - Standby has its own protected admin route and sidebar entry, reusing the standby form/history components. Why: the hamburger menu must directly open standby without changing its existing storage rules.
 
 - History folders filter driver IDs in the database before keyset pagination; use the shared JalaliDatePicker for all editable calendar dates. Why: each driver archive remains complete and the Persian calendar stores compatible ISO dates.
+- Mission and standby registration starts inside a driver folder and validates folder ownership server-side; standby edits cannot change its driver. Why: records must remain in the correct driver's archive.
+- Driver document alerts use an RLS-invoker view and Iran-local dates, with per-document lead times; admin-only panels poll alerts while open. Why: expiry warnings stay current without exposing private driver details.
+- Flight travelers store both ticket legs and link through mission_stops; ticket files use private admin-only storage and short-lived signed downloads. Why: transport assignments retain passenger links without exposing tickets.
+- History folder counts use grouped database views, and total queries are independent of date/page filters. Why: totals cover the full archive and deleted-driver standby folders remain reachable.

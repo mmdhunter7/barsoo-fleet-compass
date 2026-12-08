@@ -1,10 +1,10 @@
 # Barsoo roadmap
 
 ## Driver folders, documents and flights
-- [ ] Lock new mission/standby registration to the selected driver; exact totals and search
-- [ ] Driver documents, insurance and advance expiry warnings
-- [ ] Flying personnel panel with outbound/return tickets and mission passenger selection
-- [ ] Verify saved records, edit/delete, search and expiry rules
+- [x] Lock new mission/standby registration to the selected driver; exact totals and search
+- [x] Driver documents, insurance and advance expiry warnings (in-app bell; configurable lead time)
+- [x] Flying personnel panel with outbound/return tickets, private files and mission passenger selection
+- [x] Verify saved records, edit/delete, search and expiry rules (19 tests; signed-in flows; mobile/desktop)
 
 ## Stage 1 (done)
 - [x] Design system, logo, favicon, Persian RTL
