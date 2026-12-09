@@ -1,5 +1,13 @@
 # Barsoo roadmap
 
+## Selected security fixes
+- [x] Protect administrator setup, inactive-account permissions and role lookup
+- [x] Restrict settings access to active application roles
+- [ ] Restrict self-addressed monetary records (awaiting user confirmation)
+- [x] Protect avatar deletion and sanitize account/mission errors
+- [ ] Resolve SMS recipient finding (awaiting user confirmation of recipient restriction)
+- [x] Verify implemented fixes (25 tests; signed-in active/inactive access checks) and update 11 selected statuses; two contextual restrictions await approval
+
 ## Driver folders, documents and flights
 - [x] Lock new mission/standby registration to the selected driver; exact totals and search
 - [x] Driver documents, insurance and advance expiry warnings (in-app bell; configurable lead time)

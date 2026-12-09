@@ -56,7 +56,7 @@ export const saveMissions = createServerFn({ method: "POST" })
     for (const m of data.missions) folderDriver(data.folderId, m.driverId);
     if (data.replacePlan && data.kind !== "mission") {
       const del = await sb.from("missions").delete().eq("mission_date", data.date).eq("kind", data.kind);
-      if (del.error) throw new Error(del.error.message);
+      if (del.error) throw new Error("جایگزینی برنامه انجام نشد؛ دوباره تلاش کنید");
     }
     const ids: string[] = [];
     for (const m of data.missions) {
@@ -86,7 +86,7 @@ export const saveMissions = createServerFn({ method: "POST" })
         })
         .select("id")
         .single();
-      if (ins.error) throw new Error(ins.error.message);
+      if (ins.error) throw new Error("ثبت مأموریت انجام نشد؛ راننده و خودرو را بررسی کنید");
       ids.push(ins.data.id);
       if (m.stops.length) {
         const st = await sb.from("mission_stops").insert(
@@ -103,7 +103,7 @@ export const saveMissions = createServerFn({ method: "POST" })
             eta: s.eta,
           })),
         );
-        if (st.error) throw new Error(st.error.message);
+        if (st.error) throw new Error("ثبت مسافران مأموریت انجام نشد؛ اطلاعات را بررسی کنید");
       }
     }
     return { ids };

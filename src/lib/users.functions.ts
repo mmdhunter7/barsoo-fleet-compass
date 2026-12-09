@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { isValidUsername, normalizeUsername, usernameToEmail } from "@/lib/fa";
+import { ownedAvatarPath, personDatabaseError } from "@/lib/security-rules";
 
 const usernameSchema = z
   .string()
@@ -65,10 +66,12 @@ function friendlyAuthError(message: string): string {
 
 /** Creates the very first administrator. Refuses once any admin exists. */
 export const bootstrapAdmin = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) =>
     z.object({ username: usernameSchema, password: passwordSchema, fullName: baseFields.fullName }).parse(input),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { count } = await supabaseAdmin.from("user_roles").select("id", { count: "exact", head: true }).eq("role", "admin");
     if ((count ?? 0) > 0) throw new Error("مدیر سیستم قبلاً ایجاد شده است");
@@ -127,7 +130,7 @@ export const createPerson = createServerFn({ method: "POST" })
           start_lat: data.driver.startLat,
           start_lng: data.driver.startLng,
         });
-        if (d.error) throw new Error(/drivers_vehicle_unique/.test(d.error.message) ? "این خودرو به راننده دیگری اختصاص دارد" : d.error.message);
+        if (d.error) throw new Error(personDatabaseError(d.error.message));
       } else {
         const e = await supabaseAdmin.from("employees").insert({
           id,
@@ -179,7 +182,7 @@ export const updatePerson = createServerFn({ method: "POST" })
           start_lng: data.driver.startLng,
         })
         .eq("id", data.id);
-      if (d.error) throw new Error(/drivers_vehicle_unique/.test(d.error.message) ? "این خودرو به راننده دیگری اختصاص دارد" : d.error.message);
+      if (d.error) throw new Error(personDatabaseError(d.error.message));
     } else {
       const e = await supabaseAdmin
         .from("employees")
@@ -228,6 +231,7 @@ export const deletePerson = createServerFn({ method: "POST" })
     const { data: profile } = await supabaseAdmin.from("profiles").select("avatar_url").eq("id", data.id).maybeSingle();
     const { error } = await supabaseAdmin.auth.admin.deleteUser(data.id);
     if (error) throw new Error(error.message);
-    if (profile?.avatar_url) await supabaseAdmin.storage.from("avatars").remove([profile.avatar_url]);
+    const avatar = ownedAvatarPath(profile?.avatar_url, data.id);
+    if (avatar) await supabaseAdmin.storage.from("avatars").remove([avatar]);
     return { ok: true };
   });
