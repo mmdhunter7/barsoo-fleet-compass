@@ -1,3 +1,4 @@
+import { undoDelete } from "@/lib/deletion";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -67,7 +68,8 @@ function MissionsPage() {
   }
 
   async function remove(id: string) {
-    const { error } = await supabase.from("missions").delete().eq("id", id);
+    let error: Error | null = null;
+    try { await undoDelete("missions", id, queryClient); } catch (e) { error = e instanceof Error ? e : new Error("حذف انجام نشد"); }
     if (error) return void toast.error("حذف انجام نشد");
     await refresh();
     toast.success("ماموریت حذف شد");

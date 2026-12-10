@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { isValidUsername, normalizeUsername, usernameToEmail } from "@/lib/fa";
+import { isValidUsername, normalizeUsername, usernameToEmail, toEnDigits } from "@/lib/fa";
 import { ownedAvatarPath, personDatabaseError } from "@/lib/security-rules";
 
 const usernameSchema = z
@@ -29,6 +29,7 @@ const baseFields = {
 
 const driverFields = z.object({
   vehicleId: z.string().uuid().optional().nullable().transform((v) => v ?? null),
+  emergencyPhone: z.string().transform(v => toEnDigits(v).trim()).refine(v => !v || /^(?:\+98|0)\d{10}$/.test(v), "شماره تماس ضروری معتبر نیست"),
   monthlySalary: z.number().int().min(0).max(100_000_000_000),
   startAddress: optText,
   startLat: optNum,
@@ -98,6 +99,7 @@ export const createPerson = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => createSchema.parse(input))
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
+    if (data.role === "driver" && !data.driver.emergencyPhone) throw new Error("شماره تماس ضروری را وارد کنید");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: created, error } = await supabaseAdmin.auth.admin.createUser({
@@ -126,6 +128,7 @@ export const createPerson = createServerFn({ method: "POST" })
           id,
           vehicle_id: data.driver.vehicleId,
           monthly_salary: data.driver.monthlySalary,
+          emergency_phone: data.driver.emergencyPhone || null,
           start_address: data.driver.startAddress,
           start_lat: data.driver.startLat,
           start_lng: data.driver.startLng,
@@ -177,6 +180,7 @@ export const updatePerson = createServerFn({ method: "POST" })
         .update({
           vehicle_id: data.driver.vehicleId,
           monthly_salary: data.driver.monthlySalary,
+          emergency_phone: data.driver.emergencyPhone || null,
           start_address: data.driver.startAddress,
           start_lat: data.driver.startLat,
           start_lng: data.driver.startLng,

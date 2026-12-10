@@ -27,7 +27,7 @@ export const meQuery = queryOptions({
       supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
       supabase.from("user_roles").select("role").eq("user_id", user.id),
     ]);
-    if (!profile) return null;
+    if (!profile || !profile.is_active || profile.deleted_at) return null;
     const owned = new Set((roles ?? []).map((r) => r.role));
     const role = ROLE_PRIORITY.find((r) => owned.has(r));
     if (!role) return null;
@@ -44,6 +44,7 @@ export const driversQuery = queryOptions({
     const { data, error } = await supabase
       .from("drivers")
       .select("*, profile:profiles!inner(*), vehicle:vehicles(*)")
+      .is("profile.deleted_at", null)
       .order("created_at", { ascending: true });
     if (error) throw error;
     return (data ?? []) as unknown as DriverWithRefs[];
@@ -56,6 +57,7 @@ export const employeesQuery = queryOptions({
     const { data, error } = await supabase
       .from("employees")
       .select("*, profile:profiles!inner(*)")
+      .is("profile.deleted_at", null)
       .order("created_at", { ascending: true });
     if (error) throw error;
     return (data ?? []) as unknown as EmployeeWithRefs[];
@@ -65,7 +67,7 @@ export const employeesQuery = queryOptions({
 export const vehiclesQuery = queryOptions({
   queryKey: ["vehicles"],
   queryFn: async (): Promise<Vehicle[]> => {
-    const { data, error } = await supabase.from("vehicles").select("*").order("created_at", { ascending: true });
+    const { data, error } = await supabase.from("vehicles").select("*").is("deleted_at", null).order("created_at", { ascending: true });
     if (error) throw error;
     return data ?? [];
   },
@@ -118,7 +120,7 @@ export const missionsByDateQuery = (date: string) =>
     queryFn: async (): Promise<MissionWithStops[]> => {
       const { data, error } = await supabase
         .from("missions")
-        .select("*, stops:mission_stops(*)")
+        .select("*, stops:mission_stops(*)").is("deleted_at", null)
         .eq("mission_date", date)
         .order("departure_time", { ascending: true });
       if (error) throw error;
@@ -132,7 +134,7 @@ export const upcomingMissionsQuery = (from: string) =>
     queryFn: async (): Promise<MissionWithStops[]> => {
       const { data, error } = await supabase
         .from("missions")
-        .select("*, stops:mission_stops(*)")
+        .select("*, stops:mission_stops(*)").is("deleted_at", null)
         .gte("mission_date", from)
         .order("mission_date", { ascending: true })
         .order("departure_time", { ascending: true })
@@ -146,7 +148,7 @@ export const upcomingMissionsQuery = (from: string) =>
 export const rewardsQuery = queryOptions({
   queryKey: ["rewards"],
   queryFn: async (): Promise<RewardRow[]> => {
-    const { data, error } = await supabase.from("rewards_penalties").select("*").order("occurred_on", { ascending: false }).order("created_at", { ascending: false }).limit(300);
+    const { data, error } = await supabase.from("rewards_penalties").select("*").is("deleted_at", null).order("occurred_on", { ascending: false }).order("created_at", { ascending: false }).limit(300);
     if (error) throw error;
     return data ?? [];
   },
@@ -156,7 +158,7 @@ export const messagesQuery = queryOptions({
   queryKey: ["messages"],
   refetchInterval: 30_000,
   queryFn: async (): Promise<MessageRow[]> => {
-    const { data, error } = await supabase.from("messages").select("*").order("created_at", { ascending: false }).limit(300);
+    const { data, error } = await supabase.from("messages").select("*").is("deleted_at", null).order("created_at", { ascending: false }).limit(300);
     if (error) throw error;
     return data ?? [];
   },
@@ -166,7 +168,7 @@ export const unreadMessagesQuery = queryOptions({
   queryKey: ["messages", "unread-count"],
   refetchInterval: 30_000,
   queryFn: async (): Promise<number> => {
-    const { count, error } = await supabase.from("messages").select("id", { count: "exact", head: true }).is("read_at", null);
+    const { count, error } = await supabase.from("messages").select("id", { count: "exact", head: true }).is("deleted_at", null).is("read_at", null);
     if (error) throw error;
     return count ?? 0;
   },
@@ -175,7 +177,7 @@ export const unreadMessagesQuery = queryOptions({
 export const smsOutboxQuery = queryOptions({
   queryKey: ["sms-outbox"],
   queryFn: async (): Promise<SmsRow[]> => {
-    const { data, error } = await supabase.from("sms_outbox").select("*").order("created_at", { ascending: false }).limit(200);
+    const { data, error } = await supabase.from("sms_outbox").select("*").is("deleted_at", null).order("created_at", { ascending: false }).limit(200);
     if (error) throw error;
     return data ?? [];
   },
@@ -187,7 +189,7 @@ export type RideRestriction = Database["public"]["Tables"]["ride_restrictions"][
 export const restrictionsQuery = queryOptions({
   queryKey: ["ride-restrictions"],
   queryFn: async (): Promise<RideRestriction[]> => {
-    const { data, error } = await supabase.from("ride_restrictions").select("*").order("created_at", { ascending: true });
+    const { data, error } = await supabase.from("ride_restrictions").select("*").is("deleted_at", null).order("created_at", { ascending: true });
     if (error) throw error;
     return data ?? [];
   },
@@ -207,7 +209,7 @@ export const historyFoldersQuery = (kind: "mission" | "standby") => queryOptions
 export const historyTotalQuery = (kind: "mission" | "standby", driverId: string | null = null) => queryOptions({
   queryKey: [kind === "mission" ? "missions" : "standby-history", "total", driverId],
   queryFn: async () => {
-    let q = kind === "mission" ? supabase.from("missions").select("id", { count: "exact", head: true }).eq("kind", "mission") : supabase.from("standby_records").select("id", { count: "exact", head: true });
+    let q = kind === "mission" ? supabase.from("missions").select("id", { count: "exact", head: true }).is("deleted_at", null).eq("kind", "mission") : supabase.from("standby_records").select("id", { count: "exact", head: true });
     if (driverId) q = q.eq("driver_id", driverId);
     const { count, error } = await q;
     if (error) throw error;
@@ -219,7 +221,7 @@ export const missionHistoryQuery = (filter: HistoryFilter) => queryOptions({
   queryKey: ["missions", "history", "mission-only", filter],
   queryFn: async () => {
     const f = historyFilterSchema.parse(filter);
-    let q = supabase.from("missions").select("*, stops:mission_stops(*)")
+    let q = supabase.from("missions").select("*, stops:mission_stops(*)").is("deleted_at", null)
       .eq("kind", "mission")
       .gte("mission_date", f.from).lte("mission_date", f.to)
       .order("mission_date", { ascending: false }).order("id", { ascending: false });
@@ -238,7 +240,7 @@ export const standbyHistoryQuery = (filter: HistoryFilter) => queryOptions({
   queryKey: ["standby-history", filter],
   queryFn: async () => {
     const f = historyFilterSchema.parse(filter);
-    let q = supabase.from("standby_records").select("*")
+    let q = supabase.from("standby_records").select("*").is("deleted_at", null)
       .gte("duty_date", f.from).lte("duty_date", f.to)
       .order("duty_date", { ascending: false }).order("id", { ascending: false });
     if (f.driverId) q = q.eq("driver_id", f.driverId);

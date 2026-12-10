@@ -1,3 +1,4 @@
+import { undoDelete } from "@/lib/deletion";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
@@ -33,7 +34,8 @@ function VehiclesPage() {
   const filtered = vehicles.filter((v) => [v.model, v.plate_number, v.color, driverOf(v.id)].some((s) => toEnDigits(s ?? "").includes(toEnDigits(search.trim()))));
 
   async function remove(v: Vehicle) {
-    const { error } = await supabase.from("vehicles").delete().eq("id", v.id);
+    let error: Error | null = null;
+    try { await undoDelete("vehicles", v.id, queryClient); } catch (e) { error = e instanceof Error ? e : new Error("حذف انجام نشد"); }
     if (error) return void toast.error(error.message);
     await Promise.all([queryClient.invalidateQueries({ queryKey: ["vehicles"] }), queryClient.invalidateQueries({ queryKey: ["drivers"] })]);
     toast.success("خودرو حذف شد");

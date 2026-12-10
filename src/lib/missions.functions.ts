@@ -22,6 +22,7 @@ const stopSchema = z.object({
 });
 
 const missionSchema = z.object({
+  fee: z.number().int().min(0).max(100_000_000_000).nullable().optional(),
   driverId: z.string().uuid(),
   vehicleId: z.string().uuid().nullable().optional().transform((v) => v ?? null),
   driverName: z.string().trim().min(1).max(120),
@@ -63,6 +64,7 @@ export const saveMissions = createServerFn({ method: "POST" })
       const ins = await sb
         .from("missions")
         .insert({
+          fee: m.fee ?? null,
           kind: data.kind,
           mission_date: data.date,
           departure_time: m.departureTime,
@@ -136,7 +138,7 @@ export const sendMissionSms = createServerFn({ method: "POST" })
     const sb = context.supabase;
     await assertAdmin(sb, context.userId);
     const { data: settings } = await sb.from("company_settings").select("*").eq("id", 1).maybeSingle();
-    const { data: missions, error } = await sb.from("missions").select("*, stops:mission_stops(*)").in("id", data.missionIds);
+    const { data: missions, error } = await sb.from("missions").select("*, stops:mission_stops(*)").in("id", data.missionIds).is("deleted_at", null);
     if (error) throw new Error(error.message);
     const configured = Boolean(settings?.sms_enabled && settings.sms_provider && process.env["SMS_API_KEY"]);
     const includePassengers = data.includePassengers ?? Boolean(settings?.sms_notify_passengers);

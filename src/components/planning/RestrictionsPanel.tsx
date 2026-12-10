@@ -1,3 +1,4 @@
+import { undoDelete } from "@/lib/deletion";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Ban, ChevronDown, Loader2, Plus, Trash2 } from "lucide-react";
@@ -50,7 +51,8 @@ export function RestrictionsPanel({ restrictions, drivers, employees, onChanged 
 
   async function remove(id: string) {
     setBusy(id);
-    const { error } = await supabase.from("ride_restrictions").delete().eq("id", id);
+    let error: Error | null = null;
+    try { await undoDelete("ride_restrictions", id, queryClient); } catch (e) { error = e instanceof Error ? e : new Error("حذف انجام نشد"); }
     setBusy(null);
     if (error) return void toast.error("حذف محدودیت ناموفق بود");
     await refresh();

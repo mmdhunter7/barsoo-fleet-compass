@@ -10,6 +10,7 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 import { ROLE_LABEL, formatJalali, toFaDigits } from "@/lib/fa";
 import type { Me } from "@/lib/queries";
 import { cn } from "@/lib/utils";
+import { UndoTray } from "@/components/app/UndoTray";
 import { DocumentAlerts } from "@/components/app/DocumentAlerts";
 
 export type NavItem = { to: NonNullable<LinkProps["to"]>; label: string; icon: LucideIcon; exact?: boolean; badge?: number };
@@ -61,6 +62,7 @@ export function AppShell({ me, nav, children }: { me: Me; nav: NavItem[]; childr
             <UserAvatar path={me.profile.avatar_url} name={me.profile.full_name} />
           </div>
         </header>
+        {me.role === "admin" ? <UndoTray /> : null}
         <main className="mx-auto w-full min-w-0 max-w-7xl flex-1 px-4 py-5 sm:px-6 sm:py-6">{children}</main>
       </div>
     </div>

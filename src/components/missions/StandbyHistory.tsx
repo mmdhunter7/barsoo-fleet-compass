@@ -1,3 +1,4 @@
+import { undoDelete } from "@/lib/deletion";
 import { useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -10,7 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { ConfirmDelete } from "@/components/app/ConfirmDelete";
 import { JalaliDatePicker } from "@/components/app/JalaliDatePicker";
 import { standbyHistoryQuery, type DriverWithRefs, type StandbyRecord } from "@/lib/queries";
-import { deleteStandby, submitStandby, updateStandby } from "@/lib/standby.functions";
+import { submitStandby, updateStandby } from "@/lib/standby.functions";
 import { type HistoryFilter } from "@/lib/history";
 import { formatJalali, toFaDigits } from "@/lib/fa";
 import { readError } from "@/lib/errors";
@@ -45,11 +46,10 @@ export function StandbyForm({ drivers, defaultDate, defaultDriverId = "", row, o
 export function StandbyRow({ row, drivers }: { row: StandbyRecord; drivers: DriverWithRefs[] }) {
   const [open, setOpen] = useState(false);
   const client = useQueryClient();
-  const remove = useServerFn(deleteStandby);
   const refresh = () => client.invalidateQueries({ queryKey: ["standby-history"] });
   return <article className="flex flex-wrap items-center justify-between gap-4 rounded-lg border bg-card p-4">
     <div className="min-w-0 space-y-1"><h3 className="font-bold">{row.driver_name}</h3><p className="text-sm text-muted-foreground">{formatJalali(`${row.duty_date}T12:00:00Z`)}{row.vehicle_label ? ` · ${toFaDigits(row.vehicle_label)}` : ""}</p>{row.notes ? <p className="break-words text-sm">{row.notes}</p> : null}</div>
-    <div className="flex items-center gap-2"><Button variant="outline" size="icon" aria-label="ویرایش در اختیار" onClick={() => setOpen(true)}><Pencil className="h-4 w-4" /></Button><ConfirmDelete title="حذف سابقهٔ در اختیار؟" description={`سابقهٔ ${row.driver_name} حذف می‌شود.`} onConfirm={async () => { try { await remove({ data: { id: row.id } }); await refresh(); toast.success("سابقه حذف شد"); } catch (error) { toast.error(readError(error)); } }} /></div>
+    <div className="flex items-center gap-2"><Button variant="outline" size="icon" aria-label="ویرایش در اختیار" onClick={() => setOpen(true)}><Pencil className="h-4 w-4" /></Button><ConfirmDelete title="حذف سابقهٔ در اختیار؟" description={`سابقهٔ ${row.driver_name} حذف می‌شود.`} onConfirm={async () => { try { await undoDelete("standby_records", row.id, client); await refresh(); toast.success("سابقه حذف شد"); } catch (error) { toast.error(readError(error)); } }} /></div>
     <Dialog open={open} onOpenChange={setOpen}><DialogContent dir="rtl"><DialogHeader className="text-right sm:text-right"><DialogTitle>ویرایش در اختیار</DialogTitle><DialogDescription>{row.driver_name}</DialogDescription></DialogHeader>{open ? <StandbyForm row={row} drivers={drivers} defaultDate={row.duty_date} onSaved={async () => { await refresh(); setOpen(false); }} /> : null}</DialogContent></Dialog>
   </article>;
 }

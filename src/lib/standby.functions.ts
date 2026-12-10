@@ -12,7 +12,9 @@ export const submitStandby = createServerFn({ method: "POST" })
     folderDriver(data.folderId, data.driverId);
     const { data: driver, error } = await context.supabase.from("drivers").select("id, profile:profiles!inner(full_name,is_active), vehicle:vehicles(model,plate_number)").eq("id", data.driverId).single();
     if (error || !driver?.profile.is_active) throw new Error("رانندهٔ فعال یافت نشد");
+    const { data: rate } = await context.supabase.from("accounting_rates").select("standby_fee").eq("id",1).single();
     const { data: row, error: saveError } = await context.supabase.from("standby_records").insert({
+      fee: rate?.standby_fee ?? null,
       driver_id: driver.id, driver_name: driver.profile.full_name,
       vehicle_label: driver.vehicle ? `${driver.vehicle.model} — ${driver.vehicle.plate_number}` : null,
       duty_date: data.date, notes: data.notes || null, created_by: context.userId,

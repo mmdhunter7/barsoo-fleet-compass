@@ -14,6 +14,25 @@ export type Database = {
   }
   public: {
     Tables: {
+      accounting_rates: {
+        Row: {
+          id: number
+          standby_fee: number | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          standby_fee?: number | null
+          updated_at?: string
+        }
+        Update: {
+          id?: number
+          standby_fee?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       company_settings: {
         Row: {
           afternoon_departure_time: string
@@ -66,9 +85,52 @@ export type Database = {
         }
         Relationships: []
       }
+      deletion_requests: {
+        Row: {
+          actor_id: string
+          created_at: string
+          deadline: string
+          entity: string
+          id: string
+          previous_active: boolean | null
+          record_id: string
+          restored_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          created_at?: string
+          deadline?: string
+          entity: string
+          id?: string
+          previous_active?: boolean | null
+          record_id: string
+          restored_at?: string | null
+        }
+        Update: {
+          actor_id?: string
+          created_at?: string
+          deadline?: string
+          entity?: string
+          id?: string
+          previous_active?: boolean | null
+          record_id?: string
+          restored_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deletion_requests_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       driver_documents: {
         Row: {
           created_at: string
+          deleted_at: string | null
           document_number: string | null
           document_type: string
           driver_id: string
@@ -80,6 +142,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          deleted_at?: string | null
           document_number?: string | null
           document_type: string
           driver_id: string
@@ -90,6 +153,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          deleted_at?: string | null
           document_number?: string | null
           document_type?: string
           driver_id?: string
@@ -111,6 +175,7 @@ export type Database = {
       drivers: {
         Row: {
           created_at: string
+          emergency_phone: string | null
           id: string
           monthly_salary: number
           start_address: string | null
@@ -121,6 +186,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          emergency_phone?: string | null
           id: string
           monthly_salary?: number
           start_address?: string | null
@@ -130,6 +196,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          emergency_phone?: string | null
           id?: string
           monthly_salary?: number
           start_address?: string | null
@@ -199,6 +266,7 @@ export type Database = {
       flight_travelers: {
         Row: {
           created_at: string
+          deleted_at: string | null
           full_name: string
           id: string
           notes: string | null
@@ -217,10 +285,12 @@ export type Database = {
           return_origin: string | null
           return_ticket: string | null
           return_time: string | null
+          traveler_id: string | null
         }
         ComputedFields: never
         Insert: {
           created_at?: string
+          deleted_at?: string | null
           full_name: string
           id?: string
           notes?: string | null
@@ -239,9 +309,11 @@ export type Database = {
           return_origin?: string | null
           return_ticket?: string | null
           return_time?: string | null
+          traveler_id?: string | null
         }
         Update: {
           created_at?: string
+          deleted_at?: string | null
           full_name?: string
           id?: string
           notes?: string | null
@@ -260,13 +332,23 @@ export type Database = {
           return_origin?: string | null
           return_ticket?: string | null
           return_time?: string | null
+          traveler_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "flight_traveler_person_fk"
+            columns: ["traveler_id"]
+            isOneToOne: false
+            referencedRelation: "travel_people"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       messages: {
         Row: {
           body: string
           created_at: string
+          deleted_at: string | null
           id: string
           read_at: string | null
           replied_at: string | null
@@ -280,6 +362,7 @@ export type Database = {
         Insert: {
           body: string
           created_at?: string
+          deleted_at?: string | null
           id?: string
           read_at?: string | null
           replied_at?: string | null
@@ -292,6 +375,7 @@ export type Database = {
         Update: {
           body?: string
           created_at?: string
+          deleted_at?: string | null
           id?: string
           read_at?: string | null
           replied_at?: string | null
@@ -381,6 +465,7 @@ export type Database = {
           arrival_time: string | null
           created_at: string
           created_by: string | null
+          deleted_at: string | null
           departure_time: string
           destination_label: string
           destination_lat: number | null
@@ -390,6 +475,7 @@ export type Database = {
           driver_name: string
           driver_phone: string | null
           duration_min: number | null
+          fee: number | null
           id: string
           kind: string
           mission_date: string
@@ -408,6 +494,7 @@ export type Database = {
           arrival_time?: string | null
           created_at?: string
           created_by?: string | null
+          deleted_at?: string | null
           departure_time: string
           destination_label: string
           destination_lat?: number | null
@@ -417,6 +504,7 @@ export type Database = {
           driver_name?: string
           driver_phone?: string | null
           duration_min?: number | null
+          fee?: number | null
           id?: string
           kind?: string
           mission_date?: string
@@ -434,6 +522,7 @@ export type Database = {
           arrival_time?: string | null
           created_at?: string
           created_by?: string | null
+          deleted_at?: string | null
           departure_time?: string
           destination_label?: string
           destination_lat?: number | null
@@ -443,6 +532,7 @@ export type Database = {
           driver_name?: string
           driver_phone?: string | null
           duration_min?: number | null
+          fee?: number | null
           id?: string
           kind?: string
           mission_date?: string
@@ -473,10 +563,47 @@ export type Database = {
           },
         ]
       }
+      payroll_statements: {
+        Row: {
+          created_at: string
+          deleted_at: string | null
+          driver_id: string
+          id: string
+          month: string
+          payload: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          deleted_at?: string | null
+          driver_id: string
+          id?: string
+          month: string
+          payload: NonNullable<Json>
+        }
+        Update: {
+          created_at?: string
+          deleted_at?: string | null
+          driver_id?: string
+          id?: string
+          month?: string
+          payload?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payroll_statements_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
           created_at: string
+          deleted_at: string | null
           full_name: string
           id: string
           is_active: boolean
@@ -489,6 +616,7 @@ export type Database = {
         Insert: {
           avatar_url?: string | null
           created_at?: string
+          deleted_at?: string | null
           full_name: string
           id: string
           is_active?: boolean
@@ -500,6 +628,7 @@ export type Database = {
         Update: {
           avatar_url?: string | null
           created_at?: string
+          deleted_at?: string | null
           full_name?: string
           id?: string
           is_active?: boolean
@@ -515,6 +644,7 @@ export type Database = {
           amount: number
           created_at: string
           created_by: string | null
+          deleted_at: string | null
           id: string
           kind: string
           occurred_on: string
@@ -528,6 +658,7 @@ export type Database = {
           amount?: number
           created_at?: string
           created_by?: string | null
+          deleted_at?: string | null
           id?: string
           kind: string
           occurred_on?: string
@@ -540,6 +671,7 @@ export type Database = {
           amount?: number
           created_at?: string
           created_by?: string | null
+          deleted_at?: string | null
           id?: string
           kind?: string
           occurred_on?: string
@@ -561,6 +693,7 @@ export type Database = {
       ride_restrictions: {
         Row: {
           created_at: string
+          deleted_at: string | null
           driver_id: string
           employee_id: string
           id: string
@@ -569,6 +702,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          deleted_at?: string | null
           driver_id: string
           employee_id: string
           id?: string
@@ -576,6 +710,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          deleted_at?: string | null
           driver_id?: string
           employee_id?: string
           id?: string
@@ -602,6 +737,7 @@ export type Database = {
         Row: {
           body: string
           created_at: string
+          deleted_at: string | null
           error: string | null
           id: string
           mission_id: string | null
@@ -614,6 +750,7 @@ export type Database = {
         Insert: {
           body: string
           created_at?: string
+          deleted_at?: string | null
           error?: string | null
           id?: string
           mission_id?: string | null
@@ -625,6 +762,7 @@ export type Database = {
         Update: {
           body?: string
           created_at?: string
+          deleted_at?: string | null
           error?: string | null
           id?: string
           mission_id?: string | null
@@ -647,9 +785,11 @@ export type Database = {
         Row: {
           created_at: string
           created_by: string
+          deleted_at: string | null
           driver_id: string
           driver_name: string
           duty_date: string
+          fee: number | null
           finalizes_at: string
           id: string
           notes: string | null
@@ -659,9 +799,11 @@ export type Database = {
         Insert: {
           created_at?: string
           created_by: string
+          deleted_at?: string | null
           driver_id: string
           driver_name: string
           duty_date: string
+          fee?: number | null
           finalizes_at?: string
           id?: string
           notes?: string | null
@@ -670,13 +812,40 @@ export type Database = {
         Update: {
           created_at?: string
           created_by?: string
+          deleted_at?: string | null
           driver_id?: string
           driver_name?: string
           duty_date?: string
+          fee?: number | null
           finalizes_at?: string
           id?: string
           notes?: string | null
           vehicle_label?: string | null
+        }
+        Relationships: []
+      }
+      travel_people: {
+        Row: {
+          created_at: string
+          deleted_at: string | null
+          full_name: string
+          id: string
+          phone: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          deleted_at?: string | null
+          full_name: string
+          id?: string
+          phone?: string | null
+        }
+        Update: {
+          created_at?: string
+          deleted_at?: string | null
+          full_name?: string
+          id?: string
+          phone?: string | null
         }
         Relationships: []
       }
@@ -704,6 +873,7 @@ export type Database = {
           capacity: number
           color: string | null
           created_at: string
+          deleted_at: string | null
           id: string
           is_active: boolean
           model: string
@@ -715,6 +885,7 @@ export type Database = {
           capacity?: number
           color?: string | null
           created_at?: string
+          deleted_at?: string | null
           id?: string
           is_active?: boolean
           model: string
@@ -725,6 +896,7 @@ export type Database = {
           capacity?: number
           color?: string | null
           created_at?: string
+          deleted_at?: string | null
           id?: string
           is_active?: boolean
           model?: string
@@ -802,6 +974,26 @@ export type Database = {
         Args: { _mission_id: string; _user_id: string }
         Returns: boolean
       }
+      request_record_deletion: {
+        Args: { _entity: string; _id: string }
+        Returns: {
+          actor_id: string
+          created_at: string
+          deadline: string
+          entity: string
+          id: string
+          previous_active: boolean | null
+          record_id: string
+          restored_at: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "deletion_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      restore_record_deletion: { Args: { _request: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "driver" | "employee"

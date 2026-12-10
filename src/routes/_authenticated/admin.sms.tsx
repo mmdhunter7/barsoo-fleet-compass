@@ -1,3 +1,4 @@
+import { undoDelete } from "@/lib/deletion";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -41,7 +42,8 @@ function SmsPage() {
   const [busy, setBusy] = useState(false);
 
   async function removeSms(id: string) {
-    const { error } = await supabase.from("sms_outbox").delete().eq("id", id);
+    let error: Error | null = null;
+    try { await undoDelete("sms_outbox", id, queryClient); } catch (e) { error = e instanceof Error ? e : new Error("حذف انجام نشد"); }
     if (error) return void toast.error("حذف پیامک ناموفق بود");
     await queryClient.invalidateQueries({ queryKey: ["sms-outbox"] });
     toast.success("پیامک حذف شد");

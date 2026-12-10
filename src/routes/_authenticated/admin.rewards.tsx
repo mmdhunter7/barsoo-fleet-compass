@@ -1,3 +1,4 @@
+import { undoDelete } from "@/lib/deletion";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
@@ -52,7 +53,8 @@ function RewardsPage() {
   }
 
   async function remove(id: string) {
-    const { error } = await supabase.from("rewards_penalties").delete().eq("id", id);
+    let error: Error | null = null;
+    try { await undoDelete("rewards_penalties", id, queryClient); } catch (e) { error = e instanceof Error ? e : new Error("حذف انجام نشد"); }
     if (error) return void toast.error("حذف انجام نشد");
     await queryClient.invalidateQueries({ queryKey: ["rewards"] });
     toast.success("حذف شد");

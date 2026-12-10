@@ -31,6 +31,7 @@ type FormState = {
   avatarUrl: string | null;
   vehicleId: string;
   monthlySalary: string;
+  emergencyPhone: string;
   startAddress: string;
   startLat: string;
   startLng: string;
@@ -51,6 +52,7 @@ const EMPTY: FormState = {
   avatarUrl: null,
   vehicleId: "none",
   monthlySalary: "",
+  emergencyPhone: "",
   startAddress: "",
   startLat: "",
   startLng: "",
@@ -85,6 +87,7 @@ function fromDriver(d: DriverWithRefs): FormState {
     avatarUrl: d.profile.avatar_url,
     vehicleId: d.vehicle_id ?? "none",
     monthlySalary: String(d.monthly_salary ?? ""),
+    emergencyPhone: d.emergency_phone ?? "",
     startAddress: d.start_address ?? "",
     startLat: d.start_lat?.toString() ?? "",
     startLng: d.start_lng?.toString() ?? "",
@@ -164,6 +167,7 @@ export function PersonDialog(props: {
     };
     const driverData = {
       vehicleId: form.vehicleId === "none" ? null : form.vehicleId,
+      emergencyPhone: toEnDigits(form.emergencyPhone),
       monthlySalary: Math.round(numOrNull(form.monthlySalary) ?? 0),
       startAddress: form.startAddress || null,
       startLat: numOrNull(form.startLat),
@@ -238,6 +242,7 @@ export function PersonDialog(props: {
                 </Select>
                 {vehicles.find((v) => v.id === form.vehicleId) ? <LicensePlate value={vehicles.find((v) => v.id === form.vehicleId)?.plate_number ?? ""} /> : null}
               </F>
+              <F label="شماره تماس ضروری (فرد نزدیک) *"><Input dir="ltr" aria-label="شماره تماس ضروری" required={!editingId} value={form.emergencyPhone} onChange={(e) => set("emergencyPhone", e.target.value)} /></F>
               <F label="حقوق ثابت ماهانه (تومان)"><Input dir="ltr" className="text-left" inputMode="numeric" value={form.monthlySalary} onChange={(e) => set("monthlySalary", e.target.value)} /></F>
               <F label="محل شروع حرکت" wide><Textarea rows={2} value={form.startAddress} onChange={(e) => set("startAddress", e.target.value)} /></F>
               <F label="محل دقیق شروع حرکت (منزل راننده) روی نقشه" wide>

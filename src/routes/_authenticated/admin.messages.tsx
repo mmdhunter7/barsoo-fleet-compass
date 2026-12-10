@@ -1,3 +1,4 @@
+import { undoDelete } from "@/lib/deletion";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -36,7 +37,8 @@ function MessagesPage() {
   }
 
   async function remove(id: string) {
-    const { error } = await supabase.from("messages").delete().eq("id", id);
+    let error: Error | null = null;
+    try { await undoDelete("messages", id, queryClient); } catch (e) { error = e instanceof Error ? e : new Error("حذف انجام نشد"); }
     if (error) return void toast.error("حذف انجام نشد");
     await refresh();
   }

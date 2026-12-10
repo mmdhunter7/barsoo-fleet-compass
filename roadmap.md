@@ -78,3 +78,11 @@
 - [x] Remove standby countdown and allow admin editing/deletion
 - [x] Verify signed-in creation, editing, deletion and folder filters
 - [ ] Hide Lovable badge (blocked: requires editor role on Pro or higher)
+
+## Approved folder and accounting request
+- [ ] Remove the three confirmed incorrect records; separate deleted-driver archive and accurate counts
+- [ ] Emergency contact for drivers and person-owned folders in all person-record forms
+- [ ] Rename flights and group passenger trips in folders
+- [ ] Six-second server-enforced undo for every user-facing deletion
+- [ ] Monthly Jalali accounting, per-mission fees, common per-entry standby fee, saved statements, Excel and print
+- [ ] Test rules and authenticated flows, check preview and commit

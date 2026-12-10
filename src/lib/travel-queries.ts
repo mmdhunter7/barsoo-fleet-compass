@@ -15,7 +15,7 @@ export const documentAlertsQuery = queryOptions({
 export const documentsQuery = (driverId: string | null, search: string, page: number) => queryOptions({
   queryKey: ["driver-documents", driverId, search, page],
   queryFn: async () => {
-    let q = supabase.from("driver_documents").select("*", { count: "exact" }).order("expires_on").order("id");
+    let q = supabase.from("driver_documents").select("*", { count: "exact" }).is("deleted_at", null).order("expires_on").order("id");
     if (driverId) q = q.eq("driver_id", driverId);
     const term = searchTerm(search);
     if (term) q = q.or(`document_type.ilike.%${term}%,document_number.ilike.%${term}%,notes.ilike.%${term}%`);
@@ -24,10 +24,11 @@ export const documentsQuery = (driverId: string | null, search: string, page: nu
     return { rows: data ?? [], total: count ?? 0 };
   },
 });
-export const flightsQuery = (search: string, page: number) => queryOptions({
-  queryKey: ["flight-travelers", search, page],
+export const flightsQuery = (search: string, page: number, travelerId: string | null = null) => queryOptions({
+  queryKey: ["flight-travelers", search, page, travelerId],
   queryFn: async () => {
-    let q = supabase.from("flight_travelers").select("*", { count: "exact" }).order("created_at", { ascending: false }).order("id", { ascending: false });
+    let q = supabase.from("flight_travelers").select("*", { count: "exact" }).is("deleted_at", null).order("created_at", { ascending: false }).order("id", { ascending: false });
+    if (travelerId) q = q.eq("traveler_id", travelerId);
     const term = searchTerm(search);
     if (term) q = q.or(`full_name.ilike.%${term}%,phone.ilike.%${term}%,outbound_number.ilike.%${term}%,return_number.ilike.%${term}%,outbound_ticket.ilike.%${term}%,return_ticket.ilike.%${term}%`);
     const { data, count, error } = await q.range(page * 20, page * 20 + 19);
@@ -35,3 +36,5 @@ export const flightsQuery = (search: string, page: number) => queryOptions({
     return { rows: data ?? [], total: count ?? 0 };
   },
 });
+
+export const travelPeopleQuery = queryOptions({queryKey:["travel-people"],queryFn:async()=>{const {data,error}=await supabase.from("travel_people").select("*").is("deleted_at",null).order("full_name").limit(1000);if(error)throw error;return data ?? [];}});

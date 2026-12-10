@@ -68,6 +68,7 @@ function DriversPage() {
                 <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
                   <Info k="کد پرسنلی" v={toFaDigits(d.profile.personnel_id) || "—"} />
                   <Info k="تلفن" v={toFaDigits(d.profile.phone) || "—"} />
+                  <Info k="تماس ضروری" v={toFaDigits(d.emergency_phone) || "ثبت نشده"} />
                   <Info k="خودرو" v={d.vehicle ? `${d.vehicle.model} · ${toFaDigits(d.vehicle.capacity)} نفر` : "تخصیص نیافته"} />
                   <Info k="حقوق ثابت" v={formatToman(d.monthly_salary)} wide />
                 </dl>
